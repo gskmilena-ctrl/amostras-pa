@@ -1795,6 +1795,8 @@ $("#main").addEventListener("click", async e=>{
   else if(act==="rmprod"){ const i=+b.dataset.i; const cfg={...S.cfg,produtos:PRODS().filter((_,j)=>j!==i)}; await guard(()=>store.saveCfg(cfg)); refresh(true); }
   else if(act==="savealerta"){ const v=Math.max(1,parseInt($("#cfgal").value)||60); await guard(()=>store.saveCfg({...S.cfg,alerta:v}),"Alerta salvo"); refresh(true); }
   else if(act==="doimport") doImport();
+  else if(act==="ctrlrel") relControle();
+  else if(act==="ctrlapl") aplicarControle();
 });
 $("#main").addEventListener("submit", async e=>{
   const fp=e.target.closest("form.addprod");
@@ -2325,6 +2327,7 @@ async function lerImport(file){
   if(!window.XLSX){ box.innerHTML=`<p class="formerr">O leitor de planilhas não carregou. Recarregue a página e tente de novo.</p>`; return; }
   try{
     const buf=await file.arrayBuffer(); const wb=XLSX.read(buf,{type:"array",cellDates:false});
+    const CT=lerControle(wb); if(CT){ mostrarControle(CT,file.name); return; }
     const ws=wb.Sheets[wb.SheetNames[0]]; const A=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:""});
     let hi=A.findIndex(r=>r.some(c=>["produto","material","lote"].includes(norm(c))));
     if(hi<0){ box.innerHTML=`<p class="formerr">Não encontrei um cabeçalho com “Produto” ou “Lote” na primeira aba.</p>`; return; }
@@ -2339,6 +2342,121 @@ async function lerImport(file){
      ${IMP.length>8?`<p class="sub" style="margin:0">… e mais ${IMP.length-8}.</p>`:""}
      <div><button class="btn primary" data-act="doimport"${IMP.length?"":" disabled"}>Importar ${IMP.length} lote${IMP.length===1?"":"s"}</button></div>`;
   }catch(e){ console.error(e); box.innerHTML=`<p class="formerr">Não consegui ler esse arquivo. Confira se é .xlsx ou .csv.</p>`; }
+}
+/* ===== Planilha de controle (03 CONTROLE DE MOVIMENTAÇÃO E ESTOQUE DE AMOSTRAS) ===== */
+let CTRL=null;
+const dataOk=v=>{ const t=toISO(v); if(!t) return ""; const d=new Date(t+"T12:00:00"); return (!isNaN(d)&&isoLocal(d)===t)?t:""; };
+function lerControle(wb){
+  const lots=new Map(), avisos=[]; let abas=0, linhas=0;
+  const H=(h,...nomes)=>h.findIndex(c=>nomes.some(n=>c.startsWith(n)));
+  for(const nome of wb.SheetNames){
+    const A=XLSX.utils.sheet_to_json(wb.Sheets[nome],{header:1,raw:true,defval:""});
+    const hi=A.findIndex(r=>norm(r[0]).startsWith("tipo de movimenta")); if(hi<0) continue; abas++;
+    const h=A[hi].map(c=>norm(c));
+    const c={tipo:0,fab:H(h,"data de fabrica"),val:H(h,"data de validade"),ent:H(h,"data de preparo","data de entrada"),sai:H(h,"data de saida"),produto:H(h,"produto"),lote:H(h,"lote"),qtd:H(h,"qtd","quant"),id:h.findIndex(x=>x==="id"),kg:H(h,"volume","peso"),emb:H(h,"embalagem"),pal:H(h,"palete"),dest:H(h,"destino")};
+    if(c.produto<0||c.lote<0||c.qtd<0) continue;
+    for(let i=hi+1;i<A.length;i++){ const r=A[i]; const g=k=>c[k]>=0?r[c[k]]:"";
+      const produto=String(g("produto")).trim(), lote=String(g("lote")).trim(); const tipo=norm(g("tipo"));
+      if(!produto||!lote||!tipo) continue; linhas++;
+      const q=Number(String(g("qtd")).replace(",","."))||0; if(q<=0) continue;
+      const kg=Number(String(g("kg")).replace(",","."))||0; const dest=norm(g("dest"));
+      const dir=tipo==="entrada"?1:(tipo==="saida"?-1:(dest.includes("armazenamento")?1:-1));
+      /* agrupa pela aba + lote: o nome do produto às vezes vem digitado diferente nas saídas */
+      const k=nome+"|"+norm(lote);
+      let L=lots.get(k); if(!L){ L={produto,lote,ent:0,sai:0,kgIn:0,kgOut:0,b:new Map(),fab:"",val:"",local:"",ult:"",aba:nome,pc:{}}; lots.set(k,L); }
+      if(dir>0) L.pc[produto]=(L.pc[produto]||0)+1;
+      let id=String(g("id")).trim().toUpperCase(); if(["N/A","NA","-","—"].includes(id)) id=""; const embR=String(g("emb")).trim(); const emb=embR&&norm(embR)!=="n/a"?(EMB().find(e=>norm(e)===norm(embR))||embR.replace(/\s+/g," ")):"";
+      const dt=dataOk(dir>0?g("ent"):g("sai"))||dataOk(g("ent"))||dataOk(g("sai")); if(dt>L.ult) L.ult=dt;
+      if(dir>0){ L.ent+=q; L.kgIn+=kg; const f=dataOk(g("fab")), v=dataOk(g("val")); if(f) L.fab=f; if(v) L.val=v;
+        const p=String(g("pal")).trim(); if(p&&norm(p)!=="n/a") L.local=p;
+        if((g("fab")!==""&&!f)||(g("val")!==""&&!v)) avisos.push(`${nome}, linha ${i+1}: data inválida no lote ${lote}.`);
+        if(id){ const bk=id+"|"+norm(emb); const x=L.b.get(bk)||{id,emb,q:0,kg:0}; x.q+=q; x.kg+=kg; L.b.set(bk,x); } }
+      else { L.sai+=q; L.kgOut+=kg;
+        if(id){ let x=L.b.get(id+"|"+norm(emb)); if(!x||x.q<=0) x=[...L.b.values()].find(y=>y.id===id&&y.q>0)||x;
+          if(x){ const kgu=x.q>0?x.kg/x.q:0; x.kg=Math.max(0,x.kg-(kg||kgu*q)); x.q-=q; if(x.q<=0){ x.q=0; x.kg=0; } } } } } }
+  if(!abas) return null;
+  /* resumo da aba ESTOQUE, se existir, só para conferência */
+  const est={}; const wsE=wb.Sheets[wb.SheetNames.find(n=>norm(n)==="estoque")];
+  if(wsE){ const A=XLSX.utils.sheet_to_json(wsE,{header:1,raw:true,defval:""}); const hi=A.findIndex(r=>norm(r[0])==="produto"&&norm(r[1])==="lote");
+    if(hi>=0){ const h=A[hi].map(norm); const ia=h.findIndex(x=>x.startsWith("estoque atual (un)")); if(ia>=0) for(const r of A.slice(hi+1)) if(r[0]&&r[1]) est[norm(r[0])+"|"+norm(r[1])]=Number(r[ia])||0; } }
+  const out=[];
+  for(const [k0,L] of lots){ const pe=Object.entries(L.pc).sort((a,b)=>b[1]-a[1])[0]; if(pe) L.produto=pe[0]; const k=norm(L.produto)+"|"+norm(L.lote); const saldo=Math.max(0,Math.round((L.ent-L.sai)*1000)/1000);
+    const bs=[...L.b.values()].filter(x=>x.q>0); const st={ids:[],q:{},kg:{},emb:{}};
+    entrarLinhas(st,bs.map(x=>({id:x.id,emb:x.emb,n:x.q,kg:Math.round(x.kg*1000)/1000})));
+    const somaIds=bs.reduce((s,x)=>s+x.q,0);
+    const ke=est[k]; if(ke!=null&&Math.abs(ke-saldo)>1e-9) avisos.push(`${L.produto} · lote ${L.lote}: as movimentações dão saldo ${saldo}, a aba ESTOQUE mostra ${ke}.`);
+    out.push({k,produto:L.produto,lote:L.lote,saldo,kg:Math.max(0,Math.round((L.kgIn-L.kgOut)*1000)/1000),fab:L.fab,val:L.val,local:L.local,ult:L.ult,aba:L.aba,st,somaIds}); }
+  return {lots:out,abas,linhas,avisos};
+}
+const assinIds=st=>st.ids.map(i=>`${i}×${(st.q&&st.q[i])||1}`).sort().join(",");
+function compararControle(CT){
+  const R=rows(); const pd=pendencias(); const porChave=new Map(), porLote=new Map();
+  R.forEach(r=>{ porChave.set(norm(r.produto)+"|"+norm(r.lote),r); const l=norm(r.lote); porLote.set(l,porLote.has(l)?null:r); });
+  const novos=[], ajustes=[], iguais=[], pend=[], usados=new Set();
+  /* 1º pelo produto + lote; depois só pelo lote, quando o lote é único na planilha e o lote do app ainda não foi usado */
+  const exatos=new Set(CT.lots.filter(L=>porChave.has(L.k)).map(L=>porChave.get(L.k).id));
+  const loteCnt={}; CT.lots.forEach(L=>{ const l=norm(L.lote); loteCnt[l]=(loteCnt[l]||0)+1; });
+  for(const L of CT.lots){ let r=porChave.get(L.k)||null;
+    if(!r&&loteCnt[norm(L.lote)]===1){ const c=porLote.get(norm(L.lote)); if(c&&!exatos.has(c.id)&&!usados.has(c.id)) r=c; }
+    if(!r){ if(L.saldo>0) novos.push(L); continue; }
+    usados.add(r.id);
+    if(pd[r.id]){ pend.push({L,r}); continue; }
+    const io=idsOf(r); const difSaldo=Math.abs((r.saldo||0)-L.saldo)>1e-9; const difIds=assinIds({ids:io.ids,q:io.q})!==assinIds(L.st);
+    if(difSaldo||difIds) ajustes.push({L,r,difSaldo,difIds}); else iguais.push(L); }
+  const soApp=R.filter(r=>!usados.has(r.id)&&r.saldo>0&&!r.descartada);
+  return {novos,ajustes,iguais,pend,soApp};
+}
+function mostrarControle(CT,nomeArq){
+  const C=compararControle(CT); CTRL={CT,C};
+  const box=$("#impprev"); const ro=!FULL()||S.readonly;
+  const tab=(head,rows,vazio)=>rows.length?`<div class="tablebox" style="max-height:320px;overflow:auto"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.slice(0,300).join("")}</tbody></table></div>${rows.length>300?`<p class="sub" style="margin:0">… e mais ${rows.length-300} (estão no relatório).</p>`:""}`:`<p class="sub" style="margin:0">${vazio}</p>`;
+  const idsTxt=st=>st.ids.map(i=>idLabel(i,st.q,null,st.emb)).join(", ");
+  box.innerHTML=`<div style="display:flex;flex-direction:column;gap:12px">
+    <p style="margin:0"><b>Planilha de controle reconhecida</b> (${esc(nomeArq)}): ${CT.abas} abas de produto, ${nf(CT.linhas)} linhas, ${nf(CT.lots.length)} lotes. O saldo de cada lote é calculado pelas entradas e saídas das abas, e os IDs pelo que entrou e ainda não saiu.</p>
+    <div class="wa-ch">
+      <span class="chip">🆕 ${C.novos.length} lotes novos com saldo</span><span class="chip">✏️ ${C.ajustes.length} lotes com diferença</span><span class="chip">✓ ${C.iguais.length} iguais</span>
+      ${C.pend.length?`<span class="chip">⏳ ${C.pend.length} com lançamento pendente (não mexo)</span>`:""}${C.soApp.length?`<span class="chip">❔ ${C.soApp.length} com saldo só no app</span>`:""}${CT.avisos.length?`<span class="chip">⚠️ ${CT.avisos.length} avisos na planilha</span>`:""}</div>
+    <details open><summary><b>Lotes novos</b> · serão cadastrados com IDs, embalagem e peso</summary>${tab(["Produto","Lote","Saldo","Fabricação","Validade","Local","IDs"],C.novos.map(L=>`<tr><td>${esc(L.produto)}</td><td class="mono">${esc(L.lote)}</td><td class="num">${nf(L.saldo)}</td><td class="mono">${fmtD(L.fab)}</td><td class="mono">${fmtD(L.val)}</td><td>${esc(L.local)}</td><td class="sub">${esc(idsTxt(L.st))}${L.somaIds!==L.saldo?` <span style="color:var(--warn)">(IDs somam ${nf(L.somaIds)})</span>`:""}</td></tr>`),"Nenhum lote novo.")}</details>
+    <details><summary><b>Lotes com diferença</b> · o app passa a ficar igual à planilha (lançamento de ajuste)</summary>${tab(["Produto","Lote","Saldo no app","Saldo na planilha","IDs na planilha"],C.ajustes.map(({L,r,difSaldo})=>`<tr><td>${esc(r.produto)}</td><td class="mono">${esc(r.lote)}</td><td class="num">${nf(r.saldo)}</td><td class="num"${difSaldo?' style="font-weight:800;color:var(--accent)"':""}>${nf(L.saldo)}</td><td class="sub">${esc(idsTxt(L.st))||"—"}</td></tr>`),"Nenhuma diferença.")}</details>
+    ${C.pend.length?`<details><summary><b>Com lançamento aguardando confirmação</b> · confirme ou recuse antes; estes ficam como estão</summary>${tab(["Produto","Lote","Saldo no app","Saldo na planilha"],C.pend.map(({L,r})=>`<tr><td>${esc(r.produto)}</td><td class="mono">${esc(r.lote)}</td><td class="num">${nf(r.saldo)}</td><td class="num">${nf(L.saldo)}</td></tr>`),"")}</details>`:""}
+    ${C.soApp.length?`<details><summary><b>Com saldo no app, mas fora da planilha</b> · só para conferir; nada é alterado</summary>${tab(["Produto","Lote","Saldo no app"],C.soApp.map(r=>`<tr><td>${esc(r.produto)}</td><td class="mono">${esc(r.lote)}</td><td class="num">${nf(r.saldo)}</td></tr>`),"")}</details>`:""}
+    ${CT.avisos.length?`<details><summary><b>Avisos encontrados na planilha</b></summary><ul class="sub" style="margin:6px 0;max-height:220px;overflow:auto">${CT.avisos.slice(0,200).map(a=>`<li>${esc(a)}</li>`).join("")}</ul></details>`:""}
+    <div class="toolbar">
+      <label class="lchk" style="border:1px solid var(--line);border-radius:10px;text-transform:none;letter-spacing:normal;font-weight:400;font-size:14px;color:var(--ink)"><input type="checkbox" id="ct_nov" checked${C.novos.length&&!ro?"":" disabled"}><span>Cadastrar os ${C.novos.length} lotes novos</span></label>
+      <label class="lchk" style="border:1px solid var(--line);border-radius:10px;text-transform:none;letter-spacing:normal;font-weight:400;font-size:14px;color:var(--ink)"><input type="checkbox" id="ct_aj" checked${C.ajustes.length&&!ro?"":" disabled"}><span>Ajustar os ${C.ajustes.length} lotes com diferença</span></label>
+      <div class="field" style="flex:0 1 220px"><label for="ct_resp">Responsável</label><select id="ct_resp"${ro?" disabled":""}>${opts(S.cfg.analistas,lastResp(),"Selecione")}</select></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" data-act="ctrlrel">Baixar relatório da comparação (.xlsx)</button>${ro?`<span class="sub">Só quem tem acesso total aplica a atualização.</span>`:`<button type="button" class="btn primary" data-act="ctrlapl"${C.novos.length+C.ajustes.length?"":" disabled"}>Aplicar atualização</button>`}</div>
+    <div id="ct_prog" class="sub"></div></div>`;
+}
+function relControle(){ if(!CTRL) return; const {CT,C}=CTRL; const wb=XLSX.utils.book_new();
+  const idsTxt=st=>st.ids.map(i=>idLabel(i,st.q,st.kg,st.emb)).join("; ");
+  const add=(n,L)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(L.length?L:[{"":"Nenhum registro"}]),n);
+  add("Lotes novos",C.novos.map(L=>({Produto:L.produto,Lote:L.lote,"Saldo (un)":L.saldo,"Peso (kg)":L.kg,"Fabricação":fmtD(L.fab),Validade:fmtD(L.val),Local:L.local,"IDs":idsTxt(L.st),"IDs somam":L.somaIds,"Última movimentação":fmtD(L.ult)})));
+  add("Diferenças",C.ajustes.map(({L,r})=>({Produto:r.produto,Lote:r.lote,"Saldo no app":r.saldo,"Saldo na planilha":L.saldo,"Diferença":L.saldo-r.saldo,"IDs no app":idsTxt({...idsOf(r),ids:idsOf(r).ids}),"IDs na planilha":idsTxt(L.st)})));
+  add("Pendentes no app",C.pend.map(({L,r})=>({Produto:r.produto,Lote:r.lote,"Saldo no app":r.saldo,"Saldo na planilha":L.saldo})));
+  add("Só no app",C.soApp.map(r=>({Produto:r.produto,Lote:r.lote,"Saldo no app":r.saldo,Local:r.local||""})));
+  add("Avisos da planilha",CT.avisos.map(a=>({Aviso:a})));
+  XLSX.writeFile(wb,`Comparacao_planilha_x_app_${hoje().split("-").reverse().join(".")}.xlsx`); }
+async function aplicarControle(){
+  if(!CTRL||!FULL()) return; const {C}=CTRL; const resp=$("#ct_resp").value; if(!resp){ toast("Selecione o responsável."); return; }
+  const fazN=$("#ct_nov").checked, fazA=$("#ct_aj").checked; const tot=(fazN?C.novos.length:0)+(fazA?C.ajustes.length:0); if(!tot) return;
+  confirmar("Aplicar atualização da planilha",`Serão ${fazN?`cadastrados ${C.novos.length} lotes novos`:""}${fazN&&fazA?" e ":""}${fazA?`ajustados ${C.ajustes.length} lotes`:""}, para o app ficar igual à planilha. Cada mudança fica registrada como lançamento confirmado, com o motivo “Atualização pela planilha de controle”.`,"Aplicar",async()=>{
+    LS.set("resp",resp); const prog=()=>$("#ct_prog"); let n=0, err=0; const dt=hoje(); const mot="Atualização pela planilha de controle";
+    const tick=()=>{ n++; const p=prog(); if(p) p.textContent=`Gravando… ${n} de ${tot}`; };
+    if(fazN) for(const L of C.novos){ try{
+        const id=await store.addAmostra({produto:L.produto,lote:L.lote,mapa:mapaDe(L.produto),codigo:codigoDe(L.produto),fabricacao:L.fab,validade:L.val||(L.fab?mais2anos(L.fab):""),local:L.local,tipo:"Retenção",unidade:"un",responsavel:resp,
+          obs:"Importado da planilha de controle",ids:L.st.ids,idsQ:L.st.q,idsKg:L.st.kg,idsEmb:L.st.emb,idsConf:L.somaIds!==L.saldo?`Planilha: os IDs somam ${L.somaIds} volume(s) e o saldo é ${L.saldo}.`:""},0,resp,dt);
+        await store.addMov({amostraId:id,produto:L.produto,lote:L.lote,tipo:"entrada",qtd:L.saldo,data:L.ult||dt,motivo:"Cadastro inicial",destino:"",responsavel:resp,obs:"Importado da planilha de controle",status:"confirmada"},true);
+      }catch(e){ console.error(e); err++; } tick(); }
+    if(fazA) for(const {L,r} of C.ajustes){ try{
+        const io=idsOf(r); const diff=Math.round((L.saldo-r.saldo)*1000)/1000;
+        await store.updateAmostra(r.id,{ids:L.st.ids,idsQ:L.st.q,idsKg:L.st.kg,idsEmb:L.st.emb,idsConf:L.somaIds!==L.saldo?`Planilha: os IDs somam ${L.somaIds} volume(s) e o saldo é ${L.saldo}.`:"",atualizadoEm:dt});
+        const antes=io.ids.map(i=>idLabel(i,io.q,null,io.emb)).join(", ")||"nenhum", depois=L.st.ids.map(i=>idLabel(i,L.st.q,null,L.st.emb)).join(", ")||"nenhum";
+        await store.addMov({amostraId:r.id,produto:r.produto,lote:r.lote,tipo:"ajuste",qtd:diff,data:dt,motivo:mot,destino:"",responsavel:resp,status:"confirmada",ids:"",kg:0,
+          obs:((diff?`Saldo ${r.saldo} → ${L.saldo}. `:"")+`IDs antes: ${antes}. Depois: ${depois}.`).slice(0,1500)},true);
+      }catch(e){ console.error(e); err++; } tick(); }
+    const p=prog(); if(p) p.innerHTML=`<b>${n-err}</b> de ${tot} atualizações gravadas${err?` · <span style="color:var(--bad)">${err} com erro</span>`:""}.`;
+    toast(err?`Atualização concluída com ${err} erro(s)`:"App atualizado pela planilha"); CTRL=null; const f=$("#impfile"); if(f) f.value=""; refresh(true); });
 }
 async function doImport(){
   const box=$("#impprev"); const list=IMP.slice(); IMP=[]; let n=0;
