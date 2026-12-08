@@ -818,6 +818,38 @@ function obsMov(m){ if(m.obs) return m.obs; if(m.tipo==="entrada"&&m.motivo==="C
 const codigoDe = nome=>{ const p=PRODS().find(x=>norm(x.nome)===norm(nome)); return p?String(p.codigo||""):""; };
 /* Códigos internos da planilha "Produto.xls" (nov/2026), só dos produtos cadastrados no app */
 const CODIGOS_PLANILHA = {"Polpa de Acerola Madura NFC Asséptica": "31088", "Polpa de Acerola Madura NFC Congelada": "28916", "Polpa de Acerola Madura Orgânica NFC Asséptica": "31087", "Polpa de Acerola Madura Orgânica NFC Congelada": "12133", "Polpa de Acerola Verde Orgânica NFC Congelada": "12129", "Polpa de Mamão Vermelha NFC Asséptica": "28915", "Polpa de Mamão Vermelha Orgânica NFC Congelada": "12139", "Suco Acerola Madura Orgânico 65 °Brix UF Congelado": "12136", "Suco Acerola Verde 65 °Brix UF Congelado": "25778", "Suco Acerola Verde Orgânico 20 °Brix Cloudy Congelado": "23600", "Suco Acerola Verde Orgânico 20 °Brix Congelado": "25494", "Suco Acerola Verde Orgânico 50 °Brix Cloudy Congelado": "12130", "Suco Acerola Verde Orgânico 50 °Brix UF Congelado": "12131", "Suco Acerola Verde Orgânico 65 °Brix UF Congelado": "25777", "Suco Acerola Verde Orgânico UF Congelado": "20565", "Suco Acerola Vermelha 65 °Brix Cloudy Congelado": "29913", "Suco Acerola Vermelha Orgânico 65 °Brix Cloudy Congelado": "12135", "Suco Concentrado Acerola Madura 20 °B": "22634", "Suco Concentrado Acerola Madura 30 °B": "22633", "Suco Concentrado de Acerola Madura 65 °B UF": "22632", "Suco Concentrado Mamão 25 °Brix Asséptico": "29045", "Suco Concentrado Mamão Orgânico 25 °Brix Asséptico": "18412", "Suco Concentrado Mamão Orgânico 25 °Brix Congelado": "18413", "Suco Tropical de Acerola Verde Orgânico Congelado": "20204", "Suco de Acerola Madura Orgânico 20 °Brix Congelado": "22171", "Suco de Acerola Madura Orgânico 30 °Brix Congelado": "22170", "Suco de Acerola Verde 50 °Brix Cloudy Congelado": "24479"};
+
+/* Nomes em inglês e registros da planilha "NÚMEROS DOS REGISTROS NO MAPA - Att. 08.18" */
+const NOMES_MAPA = {"Polpa de Acerola Verde Orgânica NFC Congelada": ["Organic Green Acerola Pulp NFC Frozen", "CE 001014-6.000008"], "Polpa de Acerola Madura Orgânica NFC Congelada": ["Organic Red Acerola Pulp NFC Frozen", "CE 001014-6.000009"], "Polpa de Acerola Madura NFC Congelada": ["Red Acerola Pulp NFC Frozen", "CE 001014-6.000041"], "Polpa de Goiaba Orgânica NFC Congelada": ["Organic Guava Pulp NFC Frozen", "CE 001014-6.000010"], "Polpa de Goiaba Orgânica NFC Asséptica": ["Organic Guava Pulp NFC Aseptic", "CE 001014-6.000010"], "Polpa de Melancia Orgânica NFC": ["Organic Watermelon Pulp NFC Frozen", "CE 001014-6.000012"], "Suco Acerola Verde Orgânico 50 °Brix Cloudy Congelado": ["Organic Green Acerola 50 °Brix Cloudy Frozen", "CE 001014-6.000013"], "Suco de Acerola Verde 50 °Brix Cloudy Congelado": ["Green Acerola Juice 50 °Brix Cloudy Frozen", "CE 001014-6.000034"], "Suco Acerola Vermelha Orgânico 65° Brix Cloudy Congelado": ["Organic Red Acerola 65 °Brix Cloudy Frozen", "CE 001014-6.000014"], "Suco Acerola Vermelha 65 °Brix Cloudy Congelado": ["Red Acerola 65 °Brix Cloudy Frozen", "CE 001014-6.000044"], "Suco Acerola Verde Orgânico 50 °Brix UF Congelado": ["Organic Green Acerola 50 °Brix UF Frozen", "CE 001014-6.000015"], "Suco Concentrado de Acerola": ["Acerola Fruit Juice Concentrate", "CE 001014-6.000026"], "Suco Acerola Madura Orgânico 65 °Brix UF Congelado": ["Organic Red Acerola 65 °Brix UF Frozen", "CE 001014-6.000016"], "Suco Concentrado de Acerola Madura 65 °B UF": ["Red Fruit Juice Concentrated 65 °B UF", "CE 001014-6.000030"], "Polpa de Mamão Vermelha Orgânica NFC Congelada": ["Organic Red Papaya Pulp NFC Frozen", "CE 001014-6.000017"], "Polpa de Mamão Vermelha Orgânica NFC Asséptica": ["Organic Red Papaya Pulp NFC Aseptic", "CE 001014-6.000017"], "Polpa de Mamão Vermelha NFC Asséptica": ["Red Papaya Pulp NFC Aseptic", "CE 001014-6.000042"], "Suco Concentrado Mamão Orgânico 25 °Brix Congelado": ["Organic Red Papaya 25 °Brix Concentrated Frozen", "CE 001014-6.000019"], "Suco Concentrado Mamão Orgânico 25 °Brix Asséptico": ["Organic Red Papaya 25 °Brix Concentrated Aseptic", "CE 001014-6.000019"], "Suco Concentrado Mamão 25 °Brix Asséptico": ["Red Papaya 25 °Brix Concentrated Aseptic", "CE 001014-6.000043"], "Suco Concentrado Goiaba Orgânico 20 °Brix Congelado": ["Organic Pink Guava 20 °Brix Concentrate Frozen", "CE 001014-6.000020"], "Suco Concentrado Goiaba Orgânico 20 °Brix Asséptico": ["Organic Pink Guava 20 °Brix Concentrate Aseptic", "CE 001014-6.000020"], "Suco Tropical de Acerola Verde Orgânico Congelado": ["Organic Green Acerola Tropical Juice Frozen", "CE 001014-6.000021"], "Suco Acerola Verde Orgânico UF congelado": ["Organic Green Acerola UF Frozen", "CE 001014-6.000023"], "Suco Concentrado Clarificado de Acerola Madura Orgânico 30 °Brix": ["Organic Red Acerola 30 °Brix Cloudy Frozen", "CE 001014-6.000024"], "Suco Acerola Madura Orgânico 30 °Brix UF Congelado": ["Organic Red Acerola 30 °Brix UF Frozen", "CE 001014-6.000025"], "Suco de Acerola Madura Orgânico 30 °Brix Congelado": ["Organic Red Acerola 30 °Brix Frozen", "CE 001014-6.000027"], "Suco Concentrado Acerola Madura 30 °B": ["Red Fruit Juice Concentrated 30 °B", "CE 001014-6.000031"], "Suco de Acerola Madura Orgânico 20 °Brix Congelado": ["Organic Red Acerola 20 °Brix Frozen", "CE 001014-6.000028"], "Suco Concentrado Acerola Madura 20 °B": ["Red Fruit Juice Concentrated 20 °B", "CE 001014-6.000032"], "Suco Acerola Verde Concentrado 50 °Brix UF": ["Green Acerola Concentrated 50 °Brix UF", "CE 001014-6.000029"], "Suco Acerola Verde Orgânico 20 °Brix Cloudy Congelado": ["Organic Green Acerola 20 °Brix Cloudy Frozen", "CE 001014-6.000033"], "Suco Acerola Verde Orgânico 20 °Brix Congelado": ["Organic Green Acerola 20 °Brix Frozen", "CE 001014-6.000035"], "Suco Acerola Verde Orgânico 65 °Brix UF Congelado": ["Organic Green Acerola 65 °Brix UF Frozen", "CE 001014-6.000036"], "Suco Acerola Verde 65 °Brix UF Congelado": ["Green Acerola 65 °Brix UF Frozen", "CE 001014-6.000037"], "Suco de Acerola Madura Orgânico 30 °Brix Congelado (100% Org)": ["Organic Red Acerola 30 °Brix Frozen", "CE 001014-6.000038"], "Suco Concentrado Acerola Verde Orgânico 50 °Brix UF A. Congelado": ["Organic Green Acerola 50 °Brix UF A. Frozen", "CE 001014-6.000039"], "Suco Concentrado Acerola Verde 50 °Brix UF A. Congelado": ["Green Acerola 50 °Brix UF A. Frozen", "CE 001014-6.000040"], "Polpa de Acerola Madura Orgânica NFC Asséptica": ["Organic Red Acerola Pulp NFC Aseptic", "CE 001014-6.000045"], "Polpa de Acerola Madura NFC Asséptica": ["Red Acerola Pulp NFC Aseptic", "CE 001014-6.000046"]};
+const nkey=s=>norm(s).replace(/[\s°º.]/g,"");
+function nomesPendentes(){
+  const T={}; for(const k in NOMES_MAPA) T[nkey(k)]=NOMES_MAPA[k];
+  const out=[];
+  PRODS().forEach((p,i)=>{ const t=T[nkey(p.nome)]; if(!t) return; const ch={i,nome:p.nome};
+    if(!String(p.nomeEn||"").trim()) ch.en=t[0];
+    if(String(p.mapa||"").trim()!==t[1]){ ch.mapa=t[1]; ch.mapaAnt=p.mapa||""; }
+    if(ch.en||ch.mapa) out.push(ch); });
+  const semTab=PRODS().filter(p=>!T[nkey(p.nome)]).map(p=>p.nome);
+  const lotes=S.amostras.filter(a=>{ const c=out.find(x=>x.mapa&&norm(x.nome)===norm(a.produto)); return c&&a.mapa&&a.mapa!==c.mapa; }).map(a=>({id:a.id,mapa:out.find(x=>norm(x.nome)===norm(a.produto)).mapa}));
+  return {out,semTab,lotes};
+}
+function formNomesMapa(){
+  const {out,semTab,lotes}=nomesPendentes();
+  const nEn=out.filter(x=>x.en).length, nMap=out.filter(x=>x.mapa).length;
+  const body=`<p class="sub full" style="margin-top:0">Conferência com a planilha <b>Números dos registros no MAPA (Att. 08.18)</b>. Nomes em inglês já preenchidos não são alterados.</p>
+  ${out.length?`<div class="tablebox full"><table><thead><tr><th>Produto</th><th>Nome em inglês</th><th>Registro MAPA</th></tr></thead><tbody>${out.map(x=>`<tr><td class="prod">${esc(x.nome)}</td><td>${x.en?`<b>${esc(x.en)}</b>`:`<span class="muted">já preenchido</span>`}</td><td class="mono" style="white-space:nowrap">${x.mapa?`${x.mapaAnt?`<s class="muted">${esc(x.mapaAnt)}</s><br>→ `:""}<b>${esc(x.mapa)}</b>`:`<span class="muted">igual</span>`}</td></tr>`).join("")}</tbody></table></div>`:`<p class="full">Todos os produtos já estão iguais à planilha.</p>`}
+  ${lotes.length?`<p class="sub full">${lotes.length} lote${lotes.length===1?"":"s"} cadastrado${lotes.length===1?"":"s"} com o registro antigo também ${lotes.length===1?"será atualizado":"serão atualizados"}.</p>`:""}
+  ${semTab.length?`<p class="sub full"><b>Sem correspondência na planilha</b> (preencher à mão): ${semTab.map(esc).join("; ")}</p>`:""}`;
+  const m=modal("Nomes em inglês e registros MAPA",body,`<button type="button" class="btn" data-close>Fechar</button>${out.length?`<button type="submit" class="btn primary" id="nmApl">Aplicar (${nEn} nome${nEn===1?"":"s"}, ${nMap} registro${nMap===1?"":"s"})</button>`:""}`,true);
+  m.form.onsubmit=async e=>{ e.preventDefault(); if(!out.length) return; const b=m.form.querySelector("#nmApl"); b.disabled=true;
+    await guard(async()=>{
+      const M=Object.fromEntries(out.map(x=>[x.i,x]));
+      await store.saveCfg({...S.cfg,produtos:PRODS().map((p,i)=>M[i]?{...p,...(M[i].en?{nomeEn:M[i].en}:{}),...(M[i].mapa?{mapa:M[i].mapa}:{})}:p)});
+      if(lotes.length){ if(db){ for(let i=0;i<lotes.length;i+=400){ const bt=db.batch(); lotes.slice(i,i+400).forEach(l=>bt.update(db.collection("amostras").doc(l.id),{mapa:l.mapa})); await bt.commit(); } }
+        else lotes.forEach(l=>{ const a=S.amostras.find(x=>x.id===l.id); if(a) a.mapa=l.mapa; }); }
+    },"Nomes e registros atualizados");
+    m.close(); refresh(true); };
+}
 function codigosPendentes(){
   const P=PRODS(); const cp={}; for(const k in CODIGOS_PLANILHA) cp[norm(k)]=CODIGOS_PLANILHA[k];
   const prods=P.filter(p=>!p.codigo&&cp[norm(p.nome)]).map(p=>({nome:p.nome,codigo:cp[norm(p.nome)]}));
@@ -1708,9 +1740,9 @@ function dataCadastros(){
     <button class="btn" data-act="savewa"${ro?" disabled":""}>Salvar</button><button type="button" class="btn wa-btn" data-act="wa">Testar mensagem</button></div></div>`; })()}
   ${(()=>{ const c=etqCfg(); const f=(id,l,v,w)=>`<div class="field" style="flex:${w||"1 1 220px"}"><label for="${id}">${l}</label><input id="${id}" value="${esc(v)}"${ro?" disabled":""}></div>`;
     return `<div class="panel"><h2>Etiqueta das amostras <small>com QR code</small></h2>
-    <p class="sub" style="margin:0">Imprima em <b>Detalhes do lote → Etiquetas</b>. Produto, lote, datas, peso, MAPA e ID vêm do cadastro. A temperatura depende do armazenamento de cada produto (coluna Armazenamento em Produtos acabados).</p>
+    <p class="sub" style="margin:0">Imprima em <b>Detalhes do lote → Etiquetas</b>. A etiqueta sai em inglês: nome do produto em inglês (coluna em Produtos acabados) e textos fixos como Manufacturing Date, Expiry Date e Weight. Lote, datas, peso, MAPA e ID vêm do cadastro. A temperatura depende do armazenamento de cada produto (coluna Armazenamento em Produtos acabados).</p>
     <div class="toolbar">${f("et_emp","Empresa",c.empresa,"1 1 260px")}${f("et_end","Endereço",c.endereco,"3 1 360px")}</div>
-    <div class="toolbar">${f("et_tc","Temperatura · congelados",c.tempCong)}${f("et_ta","Temperatura · ambiente (asséptico)",c.tempAmb)}<div class="field" style="flex:1 1 200px"><label for="et_pf">Etiquetas de frasco por folha (15 × 10 cm)</label><select id="et_pf"${ro?" disabled":""}><option value="6"${Number(c.porFolha)!==4?" selected":""}>6 por folha · 7,5 × 3,3 cm cada</option><option value="4"${Number(c.porFolha)===4?" selected":""}>4 por folha · 7,5 × 5 cm cada</option></select></div><button class="btn" data-act="saveetq"${ro?" disabled":""}>Salvar</button></div></div>`; })()}
+    <div class="toolbar">${f("et_tc","Temperatura · congelados (sai na etiqueta)",c.tempCong)}${f("et_ta","Temperatura · ambiente, em inglês (sai na etiqueta)",tempEn(c.tempAmb))}<div class="field" style="flex:1 1 200px"><label for="et_pf">Etiquetas de frasco por folha (15 × 10 cm)</label><select id="et_pf"${ro?" disabled":""}><option value="6"${Number(c.porFolha)!==4?" selected":""}>6 por folha · 7,5 × 3,3 cm cada</option><option value="4"${Number(c.porFolha)===4?" selected":""}>4 por folha · 7,5 × 5 cm cada</option></select></div><button class="btn" data-act="saveetq"${ro?" disabled":""}>Salvar</button></div></div>`; })()}
   <div class="panel"><h2>Alerta de vencimento</h2>
     <div class="toolbar"><div class="field" style="flex:0 1 220px"><label for="cfgal">Avisar com quantos dias de antecedência</label><input id="cfgal" type="number" min="1" max="730" value="${esc(S.cfg.alerta)}"${ro?" disabled":""}></div>
     <button class="btn" data-act="savealerta"${ro?" disabled":""}>Salvar</button></div>
@@ -1718,9 +1750,10 @@ function dataCadastros(){
   <div class="panel"><h2>Produtos acabados <small>${PRODS().length} cadastrados</small></h2>
     <p class="sub" style="margin:0">Ao escolher o produto no cadastro da amostra, o registro MAPA e o código interno são preenchidos sozinhos.</p>
     ${(()=>{ if(ro) return ""; const c=codigosPendentes(); return c.prods.length||c.lotes.length?`<div class="banner" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between"><span><b>Códigos internos:</b> ${c.prods.length?`${c.prods.length} produto${c.prods.length===1?"":"s"} sem código ${c.prods.length===1?"tem":"têm"} o código na planilha de produtos`:"os produtos já têm código"}${c.lotes.length?` · ${c.lotes.length} lote${c.lotes.length===1?"":"s"} em estoque ${c.lotes.length===1?"fica":"ficam"} com o código do produto`:""}. Códigos já preenchidos não são alterados.</span><button class="btn primary sm" data-act="aplicarcod">Aplicar códigos</button></div>`:""; })()}
-    ${ro?"":`<form class="addprod toolbar"><div class="field grow"><label for="np_nome">Nome comercial</label><input id="np_nome" required></div><div class="field"><label for="np_mapa">Registro MAPA</label><input id="np_mapa" placeholder="CE 001014-6.000000" style="font-family:var(--mono)"></div><div class="field" style="flex:0 1 150px"><label for="np_cod">Código interno</label><input id="np_cod" inputmode="numeric" style="font-family:var(--mono)"></div><div class="field"><label for="np_cat">Categoria</label><select id="np_cat"><option>Orgânico</option><option>Convencional</option></select></div><button class="btn" type="submit">Adicionar produto</button></form>`}
-    <div class="tablebox"><table><thead><tr><th>Produto</th><th>Registro MAPA</th><th>Código interno</th><th>Armazenamento</th><th>Categoria</th><th>Par para reclassificação</th><th></th></tr></thead><tbody>
-    ${PRODS().map((p,i)=>`<tr class="row"><td class="prod">${esc(p.nome)}</td><td class="mono">${esc(p.mapa||"—")}</td><td>${ro?`<span class="mono">${esc(p.codigo||"—")}</span>`:`<input class="codinp" data-i="${i}" value="${esc(p.codigo||"")}" inputmode="numeric" placeholder="—" aria-label="Código interno de ${esc(p.nome)}" style="width:96px;min-height:36px;font-family:var(--mono)">`}</td><td>${ro?esc(armProd(p.nome)==="ambiente"?"Ambiente":"Congelado"):`<select class="arminp" data-i="${i}" aria-label="Armazenamento de ${esc(p.nome)}" style="min-height:36px"><option value="congelado"${armProd(p.nome)==="congelado"?" selected":""}>Congelado</option><option value="ambiente"${armProd(p.nome)==="ambiente"?" selected":""}>Ambiente (asséptico)</option></select>`}</td><td>${esc(p.categoria||"")}</td><td>${p.categoria==="Orgânico"&&!ro?`<select class="parsel" data-i="${i}" aria-label="Par convencional de ${esc(p.nome)}" style="max-width:280px"><option value="">—</option>${PRODS().filter(x=>x.categoria==="Convencional").map(x=>`<option${x.nome===p.par?" selected":""}>${esc(x.nome)}</option>`).join("")}</select>`:`<span class="sub">${esc(p.par||"")}</span>`}</td><td><div class="rowacts">${ro?"":`<button class="btn sm" data-act="rmprod" data-i="${i}" aria-label="Remover ${esc(p.nome)}">Remover</button>`}</div></td></tr>`).join("")||`<tr><td colspan="7" class="muted">Nenhum produto cadastrado.</td></tr>`}
+    ${(()=>{ if(ro) return ""; const c=nomesPendentes(); const n=c.out.length; return n?`<div class="banner" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between"><span><b>Nomes em inglês / MAPA:</b> ${n} produto${n===1?"":"s"} com nome em inglês ou registro a atualizar pela planilha de registros MAPA.</span><button class="btn primary sm" data-act="nomesmapa">Conferir e aplicar</button></div>`:""; })()}
+    ${ro?"":`<form class="addprod toolbar"><div class="field grow"><label for="np_nome">Nome comercial</label><input id="np_nome" required></div><div class="field grow"><label for="np_en">Nome em inglês (etiqueta)</label><input id="np_en" placeholder="ex.: Organic Green Acerola 50 °Brix UF Frozen"></div><div class="field"><label for="np_mapa">Registro MAPA</label><input id="np_mapa" placeholder="CE 001014-6.000000" style="font-family:var(--mono)"></div><div class="field" style="flex:0 1 150px"><label for="np_cod">Código interno</label><input id="np_cod" inputmode="numeric" style="font-family:var(--mono)"></div><div class="field"><label for="np_cat">Categoria</label><select id="np_cat"><option>Orgânico</option><option>Convencional</option></select></div><button class="btn" type="submit">Adicionar produto</button></form>`}
+    <div class="tablebox"><table><thead><tr><th>Produto</th><th>Nome em inglês (etiqueta)</th><th>Registro MAPA</th><th>Código interno</th><th>Armazenamento</th><th>Categoria</th><th>Par para reclassificação</th><th></th></tr></thead><tbody>
+    ${PRODS().map((p,i)=>`<tr class="row"><td class="prod">${esc(p.nome)}</td><td>${ro?esc(p.nomeEn||"—"):`<input class="eninp" data-i="${i}" value="${esc(p.nomeEn||"")}" placeholder="${esc(p.nome)}" aria-label="Nome em inglês de ${esc(p.nome)}" style="min-width:220px;min-height:36px">`}</td><td class="mono">${esc(p.mapa||"—")}</td><td>${ro?`<span class="mono">${esc(p.codigo||"—")}</span>`:`<input class="codinp" data-i="${i}" value="${esc(p.codigo||"")}" inputmode="numeric" placeholder="—" aria-label="Código interno de ${esc(p.nome)}" style="width:96px;min-height:36px;font-family:var(--mono)">`}</td><td>${ro?esc(armProd(p.nome)==="ambiente"?"Ambiente":"Congelado"):`<select class="arminp" data-i="${i}" aria-label="Armazenamento de ${esc(p.nome)}" style="min-height:36px"><option value="congelado"${armProd(p.nome)==="congelado"?" selected":""}>Congelado</option><option value="ambiente"${armProd(p.nome)==="ambiente"?" selected":""}>Ambiente (asséptico)</option></select>`}</td><td>${esc(p.categoria||"")}</td><td>${p.categoria==="Orgânico"&&!ro?`<select class="parsel" data-i="${i}" aria-label="Par convencional de ${esc(p.nome)}" style="max-width:280px"><option value="">—</option>${PRODS().filter(x=>x.categoria==="Convencional").map(x=>`<option${x.nome===p.par?" selected":""}>${esc(x.nome)}</option>`).join("")}</select>`:`<span class="sub">${esc(p.par||"")}</span>`}</td><td><div class="rowacts">${ro?"":`<button class="btn sm" data-act="rmprod" data-i="${i}" aria-label="Remover ${esc(p.nome)}">Remover</button>`}</div></td></tr>`).join("")||`<tr><td colspan="8" class="muted">Nenhum produto cadastrado.</td></tr>`}
     </tbody></table></div></div>
   ${(()=>{ const C=S.clientes.slice().sort((a,b)=>(a.tipo||"").localeCompare(b.tipo||"","pt")||a.nome.localeCompare(b.nome,"pt")); const st=statsClientes();
     return `<div class="panel"><h2>Clientes e laboratórios externos <small>${C.length} cadastrado${C.length===1?"":"s"}</small></h2>
@@ -1757,6 +1790,7 @@ $("#main").addEventListener("click", async e=>{
   else if(act==="instalar") instalarApp();
   else if(act==="evid") evidDetalhe(id);
   else if(act==="aplicarcod") aplicarCodigos();
+  else if(act==="nomesmapa") formNomesMapa();
   else if(act==="local") mudarLocal([id]);
   else if(act==="mudarlocais") mudarLocal(null);
   else if(act==="skin"){ applySkin(b.dataset.v); refresh(true); toast("Tema: "+SKIN_INFO[b.dataset.v][0]); }
@@ -1800,9 +1834,9 @@ $("#main").addEventListener("click", async e=>{
 });
 $("#main").addEventListener("submit", async e=>{
   const fp=e.target.closest("form.addprod");
-  if(fp){ e.preventDefault(); const nome=$("#np_nome").value.trim(), mapa=$("#np_mapa").value.trim(), codigo=$("#np_cod").value.trim(), categoria=$("#np_cat").value; if(!nome) return;
+  if(fp){ e.preventDefault(); const nome=$("#np_nome").value.trim(), nomeEn=$("#np_en").value.trim(), mapa=$("#np_mapa").value.trim(), codigo=$("#np_cod").value.trim(), categoria=$("#np_cat").value; if(!nome) return;
     if(PRODS().some(x=>norm(x.nome)===norm(nome))){ toast("Esse produto já está cadastrado."); return; }
-    const cfg={...S.cfg,produtos:[...PRODS(),{nome,mapa,codigo,categoria}].sort((a,b)=>a.nome.localeCompare(b.nome,"pt"))};
+    const cfg={...S.cfg,produtos:[...PRODS(),{nome,nomeEn,mapa,codigo,categoria}].sort((a,b)=>a.nome.localeCompare(b.nome,"pt"))};
     document.activeElement&&document.activeElement.blur(); await guard(()=>store.saveCfg(cfg),"Produto adicionado"); refresh(true); return; }
   const f=e.target.closest("form.addrow"); if(!f) return; e.preventDefault();
   const k=f.dataset.k, inp=f.querySelector("input"); const v=inp.value.trim(); if(!v) return;
@@ -1812,6 +1846,8 @@ $("#main").addEventListener("submit", async e=>{
 });
 $("#main").addEventListener("change", async e=>{ if(e.target.id==="impfile") lerImport(e.target.files[0]);
   if(e.target.id==="bkfile") importarBackup(e.target.files[0]);
+  if(e.target.classList&&e.target.classList.contains("eninp")){ const i=+e.target.dataset.i, v=e.target.value.trim(); const P=PRODS(); if(!P[i]||String(P[i].nomeEn||"")===v) return;
+    await guard(()=>store.saveCfg({...S.cfg,produtos:P.map((x,j)=>j===i?{...x,nomeEn:v}:x)}),"Nome em inglês salvo"); }
   if(e.target.classList&&e.target.classList.contains("codinp")){ const i=+e.target.dataset.i, v=e.target.value.trim(); const P=PRODS(); if(!P[i]||String(P[i].codigo||"")===v) return;
     const dup=P.find((x,j)=>j!==i&&v&&String(x.codigo||"")===v);
     await guard(()=>store.saveCfg({...S.cfg,produtos:P.map((x,j)=>j===i?{...x,codigo:v}:x)}),dup?`Código salvo (atenção: ${v} também está em ${dup.nome})`:"Código interno salvo"); }
@@ -2473,7 +2509,7 @@ async function doImport(){
 
 /* ======================= Avisos pelo WhatsApp ======================= */
 /* Sem servidor: o app monta a mensagem e abre o WhatsApp com o texto pronto; a pessoa escolhe o grupo ou contato e envia. */
-const ETQ_DEF={porFolha:6,empresa:"MERI POBO AGROPECUÁRIA LTDA",endereco:"Estrada Carroçavel S/N Zona Rural CEP 62823-000 Jaguaruana CE - Brazil",tempCong:"- 18 °C (±3)",tempAmb:"Ambiente"};
+const ETQ_DEF={porFolha:6,empresa:"MERI POBO AGROPECUÁRIA LTDA",endereco:"Estrada Carroçavel S/N Zona Rural CEP 62823-000 Jaguaruana CE - Brazil",tempCong:"- 18 °C (±3)",tempAmb:"Room temperature"};
 const etqCfg=()=>({...ETQ_DEF,...(S.cfg.etq||{})});
 const armProd=nome=>{ const p=PRODS().find(x=>norm(x.nome)===norm(nome)); if(p&&p.arm) return p.arm; return /(ass[eé]ptic|asept|ambiente)/i.test(nome||"")?"ambiente":"congelado"; };
 const QR_LIB="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js";
@@ -2482,6 +2518,10 @@ const qrSvg=txt=>{ const q=qrcode(0,"L"); q.addData(txt); q.make(); const n=q.ge
 const qrEnc=k=>encodeURIComponent(k).replace(/%20/g,"+").replace(/%28/g,"(").replace(/%29/g,")").replace(/%2C/gi,",");
 const qrDec=k=>decodeURIComponent(String(k).replace(/\+/g," "));
 const qrUrl=(aid,key)=>`${location.origin}${location.pathname}#qr=${encodeURIComponent(aid)}~${qrEnc(key)}`;
+/* etiqueta em inglês: nome do produto em inglês (cadastro) e textos fixos em inglês */
+const prodEn=nome=>{ const p=PRODS().find(x=>norm(x.nome)===norm(nome)); return (p&&p.nomeEn)||nome||""; };
+const embEn=e=>String(e||"").replace(/saco valvulado/i,"Valve bag").replace(/frasco/i,"Bottle").replace(/pote/i,"Jar").replace(/^saco/i,"Bag");
+const tempEn=t=>/^(temperatura\s+)?ambiente/i.test(String(t||"").trim())?"Room temperature":t;
 function etqHTML(r,key){
   const io=idsOf(r), C=etqCfg(); const e=io.emb[key]||""; const un=(io.q&&io.q[key])||1; const kgU=(Number(io.kg[key])||0)/un;
   const P=PRODS().find(p=>norm(p.nome)===norm(r.produto))||{}; const mapa=r.mapa||P.mapa||"";
@@ -2489,12 +2529,12 @@ function etqHTML(r,key){
   const lote=String(r.lote||"").replace(/\s*-\s*/g," - ");
   return `<div class="etq"><div class="eb">
     <div class="eh">${logo?`<img src="${logo}" alt="">`:""}<div style="min-width:0"><div class="en">${esc(C.empresa)}</div><div class="ea">${esc(C.endereco)}</div></div></div>
-    <div class="ep${String(r.produto).length>46?" lg":""}">${esc(r.produto)}</div>
-    <div class="el">Amostra do Lote: ${esc(lote)}</div>
-    <div class="em"><div class="ed"><div>Data de Fabricação: ${fmtD(r.fabricacao)}</div><div>Data de Validade: ${fmtD(r.validade)}</div><div>Temperatura de Armazenamento: ${esc(temp)}</div></div>
+    <div class="ep${String(prodEn(r.produto)).length>46?" lg":""}">${esc(prodEn(r.produto))}</div>
+    <div class="el">Sample of Lot: ${esc(lote)}</div>
+    <div class="em"><div class="ed"><div>Manufacturing Date: ${fmtD(r.fabricacao)}</div><div>Expiry Date: ${fmtD(r.validade)}</div><div>Storage Temperature: ${esc(tempEn(temp))}</div></div>
       <div class="eq">${window.qrcode?qrSvg(qrUrl(r.id,key)):""}</div></div>
-    <div class="ef"><div><div class="ew">Peso: ${kgU?String(Math.round(kgU*1000))+" g":"________ g"}</div>${mapa?`<div class="emp">MAPA Registration: ${esc(mapa)}</div>`:""}</div>
-      <div>${e?`<div class="eemb">${esc(e)}</div>`:""}<div class="ei">ID: ${esc(baseId(key,e))}</div></div></div>
+    <div class="ef"><div><div class="ew">Weight: ${kgU?String(Math.round(kgU*1000))+" g":"________ g"}</div>${mapa?`<div class="emp">MAPA Registration: ${esc(mapa)}</div>`:""}</div>
+      <div>${e?`<div class="eemb">${esc(embEn(e))}</div>`:""}<div class="ei">ID: ${esc(baseId(key,e))}</div></div></div>
   </div></div>`;
 }
 /* Frascos: etiqueta pequena (75 × 33 mm), 6 por etiqueta de 15 × 10 cm, como o modelo atual */
@@ -2506,9 +2546,9 @@ function etqPeqHTML(r,key){
   const temp=armProd(r.produto)==="ambiente"?C.tempAmb:C.tempCong; const lote=String(r.lote||"").replace(/\s*-\s*/g," - ");
   return `<div class="etqp${etqPorFolha()===4?" p4":""}"><div class="pb">
     <div class="pe">${esc(C.empresa)}</div><div class="pa">${esc(C.endereco)}</div>
-    <div class="pp">${esc(r.produto)}</div><div class="pl">Lote: ${esc(lote)}</div>
-    <div class="pf"><div class="pd"><div class="ps">Data de Fabricação: ${fmtD(r.fabricacao)}</div><div class="ps">Data de Validade: ${fmtD(r.validade)}</div><div class="pt">Temperatura de Armazenamento: <span style="white-space:nowrap">${esc(temp)}</span></div>${mapa?`<div class="pm">MAPA Registration: ${esc(mapa)}</div>`:""}</div>
-      <div class="pr"><div class="pi">ID: ${esc(baseId(key,e))}</div><div class="pw">Peso: ${kgU?String(Math.round(kgU*1000))+" g":"____ g"}</div></div>
+    <div class="pp">${esc(prodEn(r.produto))}</div><div class="pl">Lot: ${esc(lote)}</div>
+    <div class="pf"><div class="pd"><div class="ps">Manufacturing Date: ${fmtD(r.fabricacao)}</div><div class="ps">Expiry Date: ${fmtD(r.validade)}</div><div class="pt">Storage Temperature: <span style="white-space:nowrap">${esc(tempEn(temp))}</span></div>${mapa?`<div class="pm">MAPA Registration: ${esc(mapa)}</div>`:""}</div>
+      <div class="pr"><div class="pi">ID: ${esc(baseId(key,e))}</div><div class="pw">Weight: ${kgU?String(Math.round(kgU*1000))+" g":"____ g"}</div></div>
       <div class="pq">${window.qrcode?qrSvg(qrUrl(r.id,key)):""}</div></div>
   </div></div>`;
 }
