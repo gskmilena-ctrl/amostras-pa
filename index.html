@@ -1886,10 +1886,17 @@ const lastResp=()=>LS.get("resp","");
 function formAmostra(a){
   if(S.readonly) return; if(a&&!FULL()) return;
   const ed=!!a; a=a||{tipo:S.cfg.tipos[0],unidade:S.cfg.unidades[0],responsavel:lastResp(),fabricacao:hoje()};
-  const prods=[...PRODS().map(p=>p.nome),...S.amostras.map(x=>x.produto)];
+  /* Lista do cadastro mostra só o nome em inglês; o app guarda o nome comercial do cadastro de produtos */
+  const P0=PRODS(), enOf=p=>String(p.nomeEn||enTab(p.nome)||p.nome).trim();
+  const cnt={}; P0.forEach(p=>{ const k=norm(enOf(p)); cnt[k]=(cnt[k]||0)+1; });
+  const dispOf=p=>cnt[norm(enOf(p))]>1&&p.mapa?`${enOf(p)} · ${p.mapa}`:enOf(p);
+  const D2P={}; P0.forEach(p=>{ D2P[norm(dispOf(p))]=p.nome; if(cnt[norm(enOf(p))]===1) D2P[norm(enOf(p))]=p.nome; D2P[norm(p.nome)]=p.nome; });
+  const toPT=v=>D2P[norm(v)]||String(v||"").trim();
+  const prodIni=a.produto?(()=>{ const p=P0.find(x=>norm(x.nome)===norm(a.produto)); return p?dispOf(p):a.produto; })():"";
+  const prods=P0.map(dispOf).sort((x,y)=>x.localeCompare(y,"en"));
   const locs=[...S.cfg.locais,...S.amostras.map(x=>x.local)];
   const body=`
-   <div class="field full"><label for="a_prod">Produto *</label><input id="a_prod" list="dlp" required value="${esc(a.produto)}" placeholder="Nome do produto acabado">${dl("dlp",prods)}</div>
+   <div class="field full"><label for="a_prod">Produto *</label><input id="a_prod" list="dlp" required value="${esc(prodIni)}" placeholder="Product name (English)" autocomplete="off">${dl("dlp",prods)}</div>
    <div class="field"><label for="a_mapa">Registro MAPA</label><input id="a_mapa" value="${esc(a.mapa)}" style="font-family:var(--mono)"></div>
    <div class="field"><label for="a_cod">Código interno</label><input id="a_cod" value="${esc(a.codigo)}"></div>
    <div class="field"><label for="a_lote">Lote *</label><input id="a_lote" required value="${esc(a.lote)}" style="font-family:var(--mono)"></div>
@@ -1907,7 +1914,7 @@ function formAmostra(a){
    <div class="formerr full" id="a_err"></div>`;
   const foot=`${ed?`<button type="button" class="btn danger" id="a_del" style="margin-right:auto">Excluir cadastro</button>`:""}<button type="button" class="btn" data-close>Cancelar</button><button type="submit" class="btn primary">${ed?"Salvar alterações":"Cadastrar amostra"}</button>`;
   const m=modal(ed?"Editar amostra":"Nova amostra",body,foot,!ed);
-  m.ov.querySelector("#a_prod").addEventListener("input",ev=>{ const mp=mapaDe(ev.target.value); if(mp) m.ov.querySelector("#a_mapa").value=mp; const cd=codigoDe(ev.target.value); if(cd) m.ov.querySelector("#a_cod").value=cd; });
+  m.ov.querySelector("#a_prod").addEventListener("input",ev=>{ const pt=toPT(ev.target.value); const mp=mapaDe(pt); if(mp) m.ov.querySelector("#a_mapa").value=mp; const cd=codigoDe(pt); if(cd) m.ov.querySelector("#a_cod").value=cd; });
   /* validade = fabricação + 2 anos (pode ser alterada à mão) */
   const fabEl=m.ov.querySelector("#a_fab"), valEl=m.ov.querySelector("#a_val"), valHint=m.ov.querySelector("#a_valhint");
   let valAuto = !valEl.value || valEl.value===mais2anos(fabEl.value);
@@ -1920,7 +1927,7 @@ function formAmostra(a){
   if(ed) m.ov.querySelector("#a_del").onclick=()=>{ m.close(); confirmar("Excluir cadastro",`Apaga o lote ${a.lote} de ${a.produto} e todas as suas movimentações. Use só para cadastro feito por engano; para amostra usada ou vencida, registre a retirada ou o descarte.`,"Excluir",()=>guard(()=>store.deleteAmostra(a.id),"Cadastro excluído")); };
   m.form.onsubmit=async e=>{
     e.preventDefault(); const g=id=>m.ov.querySelector("#"+id).value.trim();
-    const d={produto:g("a_prod"),mapa:g("a_mapa"),codigo:g("a_cod"),lote:g("a_lote"),tipo:g("a_tipo"),conteudo:ed?(a.conteudo||""):"",fabricacao:g("a_fab"),validade:g("a_val"),unidade:g("a_un"),local:g("a_loc"),responsavel:g("a_resp"),obs:g("a_obs")};
+    const d={produto:toPT(g("a_prod")),mapa:g("a_mapa"),codigo:g("a_cod"),lote:g("a_lote"),tipo:g("a_tipo"),conteudo:ed?(a.conteudo||""):"",fabricacao:g("a_fab"),validade:g("a_val"),unidade:g("a_un"),local:g("a_loc"),responsavel:g("a_resp"),obs:g("a_obs")};
     const err=m.ov.querySelector("#a_err");
     if(!d.produto||!d.lote||!d.validade){ err.textContent="Preencha produto, lote e data de validade."; return; }
     if(d.fabricacao&&d.validade<d.fabricacao){ err.textContent="A validade não pode ser anterior à fabricação."; return; }
