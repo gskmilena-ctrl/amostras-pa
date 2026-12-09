@@ -2579,7 +2579,7 @@ function etqHTML(r,key){
     <div class="em"><div class="ed"><div>Manufacturing Date: ${fmtD(r.fabricacao)}</div><div>Expiry Date: ${fmtD(r.validade)}</div><div>Storage Temperature: ${esc(tempEn(temp))}</div></div>
       <div class="eq">${window.qrcode?qrSvg(qrUrl(r.id,key)):""}</div></div>
     <div class="ef"><div><div class="ew">Weight: ${kgU?String(Math.round(kgU*1000))+" g":"________ g"}</div>${mapa?`<div class="emp">MAPA Registration: ${esc(mapa)}</div>`:""}</div>
-      <div>${e?`<div class="eemb">${esc(embEn(e))}</div>`:""}<div class="ei">ID: ${esc(baseId(key,e))}</div></div></div>
+      <div><div class="ei">ID: ${esc(baseId(key,e))}</div></div></div>
   </div></div>`;
 }
 /* Frascos: etiqueta pequena (75 × 33 mm), 6 por etiqueta de 15 × 10 cm, como o modelo atual */
