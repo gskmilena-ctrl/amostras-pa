@@ -1066,7 +1066,7 @@ const store = {
     const id=uid(); const doc={...a, criadoEm:new Date().toISOString(), atualizadoEm:data||hoje(), descartada:false};
     if(db){ await db.collection("amostras").doc(id).set(doc); }
     else { S.amostras.push({id,...doc}); }
-    if(qtd>0) await store.addMov({amostraId:id, produto:a.produto, lote:a.lote, tipo:"entrada", qtd, data:data||hoje(), motivo:"Cadastro inicial", destino:"", responsavel:resp||a.responsavel||"", obs:a.obs||""}, true);
+    if(qtd>0) await store.addMov({amostraId:id, produto:a.produto, lote:a.lote, tipo:"entrada", qtd, data:data||hoje(), motivo:"Cadastro inicial", destino:"", responsavel:resp||a.responsavel||"", obs:a.obs||"", ...(a.status?{status:a.status}:{})}, true);
     else if(!db) refresh();
     return id;
   },
@@ -1200,7 +1200,7 @@ function mudarLocal(ids){
     if(!resp){ err.textContent="Selecione o responsável. Se o nome não está na lista, cadastre em Cadastros → Analistas."; return; }
     const de=single?(r0.local||""):(deSel?deSel.value:"");
     if(norm(para)===norm(de)){ err.textContent="O novo local é igual ao atual."; return; }
-    LS.set("resp",resp); m.close();
+    LS.set("resp:"+(S.myId||""),resp); m.close();
     const nomeLocal=locs.find(l=>norm(l)===norm(para))||para;
     let n=0;
     const ok=await guard(async()=>{ for(const id of alvo){ const a=S.amostras.find(x=>x.id===id); if(!a) continue;
@@ -1737,9 +1737,9 @@ function acessosPanel(){
   const rowsH=P.sort((a,b)=>(!!S.acessos[a.id])-(!!S.acessos[b.id])||String(a.nome||a.id).localeCompare(String(b.nome||b.id),"pt")).map(p=>{ const r=S.acessos[p.id]||"pendente";
     return `<tr class="row"><td><div class="prod">${esc(p.nome||"—")}</div><div class="sub">${esc(p.email||p.id)}</div></td><td class="mono">${p.primeiroAcesso?fmtD(p.primeiroAcesso.slice(0,10)):"—"}</td><td class="mono">${p.ultimoAcesso?fmtD(p.ultimoAcesso.slice(0,10)):"—"}</td>
     <td><select class="accsel" data-uid="${esc(p.id)}" aria-label="Nível de acesso" style="${r==="pendente"?"border-color:var(--warn);color:var(--warn)":""}">${["pendente","leitura","operador","total","bloqueado"].map(x=>`<option value="${x}"${r===x?" selected":""}>${ROLE_LABEL[x]}</option>`).join("")}</select></td>
-    <td><div class="rowacts"><button type="button" class="btn sm accreset" data-uid="${esc(p.id)}">Enviar e-mail de nova senha</button></div></td></tr>`; }).join("");
+    <td><div class="rowacts"><button type="button" class="btn sm accreset" data-uid="${esc(p.id)}">Enviar e-mail de nova senha</button><button type="button" class="btn sm danger accdel" data-uid="${esc(p.id)}" data-nome="${esc(p.nome||p.email||p.id)}">Excluir usuário</button></div></td></tr>`; }).join("");
   const sel=(p,r)=>`<select class="accsel" data-uid="${esc(p.id)}" aria-label="Nível de acesso de ${esc(p.nome||p.id)}" style="${r==="pendente"?"border-color:var(--warn);color:var(--warn)":""}">${["pendente","leitura","operador","total","bloqueado"].map(x=>`<option value="${x}"${r===x?" selected":""}>${ROLE_LABEL[x]}</option>`).join("")}</select>`;
-  const lista=isMobile()?(P.length?`<div class="mlist">${P.map(p=>{ const r=S.acessos[p.id]||"pendente"; return `<div class="mcard" style="--c:${r==="pendente"?"var(--warn)":r==="bloqueado"?"var(--bad)":"var(--ok)"}"><div><div class="mtitle">${esc(p.nome||"—")}</div><div class="mmeta">${esc(p.email||p.id)}</div><div class="mmeta">Último acesso ${p.ultimoAcesso?fmtD(p.ultimoAcesso.slice(0,10)):"—"}</div></div>${sel(p,r)}<div class="macts"><button type="button" class="btn sm accreset" data-uid="${esc(p.id)}">Enviar e-mail de nova senha</button></div></div>`; }).join("")}</div>`:`<p class="muted" style="margin:0">Ninguém ainda. Envie o endereço do app para a equipe e peça para criarem a conta.</p>`):null;
+  const lista=isMobile()?(P.length?`<div class="mlist">${P.map(p=>{ const r=S.acessos[p.id]||"pendente"; return `<div class="mcard" style="--c:${r==="pendente"?"var(--warn)":r==="bloqueado"?"var(--bad)":"var(--ok)"}"><div><div class="mtitle">${esc(p.nome||"—")}</div><div class="mmeta">${esc(p.email||p.id)}</div><div class="mmeta">Último acesso ${p.ultimoAcesso?fmtD(p.ultimoAcesso.slice(0,10)):"—"}</div></div>${sel(p,r)}<div class="macts"><button type="button" class="btn sm accreset" data-uid="${esc(p.id)}">Enviar e-mail de nova senha</button><button type="button" class="btn sm danger accdel" data-uid="${esc(p.id)}" data-nome="${esc(p.nome||p.email||p.id)}">Excluir usuário</button></div></div>`; }).join("")}</div>`:`<p class="muted" style="margin:0">Ninguém ainda. Envie o endereço do app para a equipe e peça para criarem a conta.</p>`):null;
   return `<div class="panel"><h2>Acessos <small>só a proprietária vê e altera${pend?` · <b style="color:var(--warn)">${pend} aguardando liberação</b>`:""}</small></h2>
     <p class="sub" style="margin:0">Cada pessoa abre o app, toca em <b>Criar conta</b>, confirma o e-mail e aparece aqui como “Aguardando liberação”. Escolha o nível: <b>Acesso total</b> (tudo, inclusive cadastros, ajustes, reclassificação e histórico de acesso) · <b>Inclusão e saída</b> (nova amostra, entrada, retirada, descarte e envio) · <b>Visualização</b> (só consulta) · <b>Sem acesso</b> (não entra). Quem está aguardando liberação não vê nenhum dado.</p>
     ${lista!==null?lista:`<div class="tablebox"><table><thead><tr><th>Pessoa</th><th>Primeiro acesso</th><th>Último acesso</th><th>Nível no app</th><th></th></tr></thead><tbody>
@@ -1832,6 +1832,9 @@ function bindShell(){
 }
 $("#main").addEventListener("click", async e=>{
   if(e.target.id==="accLoad"){ e.target.disabled=true; e.target.textContent="Carregando…"; await loadAccLog(); return; }
+  const ad=e.target.closest(".accdel"); if(ad){ const u=ad.dataset.uid, nm=ad.dataset.nome; if(!S.isOwner||!db) return;
+    confirmar("Excluir usuário",`${nm} (${u}) perde o acesso ao app na hora e sai desta lista. As movimentações que essa pessoa já lançou continuam no histórico. Se ela entrar de novo com o mesmo e-mail, aparece como “Aguardando liberação” e só volta a ter acesso se você liberar.`,"Excluir usuário",
+      async()=>{ await guard(async()=>{ await db.collection("niveis").doc(u).delete(); await db.collection("pessoas").doc(u).delete(); },"Usuário excluído"); }); return; }
   const rs=e.target.closest(".accreset"); if(rs){ const u=rs.dataset.uid; confirmar("Enviar e-mail de nova senha",`${u} recebe um link para criar uma senha nova. A senha atual continua valendo até ela trocar.`,"Enviar",async()=>{ await guard(async()=>{ await firebase.auth().sendPasswordResetEmail(u); await logEv("reset_enviado",null,{alvo:u}); },"E-mail enviado"); }); return; }
   const b=e.target.closest("[data-act]"); if(!b) return;
   const id=b.dataset.id, act=b.dataset.act;
@@ -1937,8 +1940,24 @@ function confirmar(title,msg,label,fn){
   m.form.onsubmit=async e=>{ e.preventDefault(); m.close(); await fn(); };
 }
 const dl=(id,list)=>`<datalist id="${id}">${[...new Set(list)].filter(Boolean).map(v=>`<option value="${esc(v)}">`).join("")}</datalist>`;
-const lastResp=()=>LS.get("resp","");
+/* responsável padrão: a pessoa logada (pelo nome da conta), senão o último escolhido por ela neste aparelho */
+function meuResp(){ const A=(S.cfg.analistas||[]); const me=S.pessoas&&S.pessoas.find(p=>p.id===S.myId); const nm=norm(S.myName||(me&&me.nome)||""); if(!nm||!A.length) return "";
+  let x=A.find(a=>norm(a)===nm); if(x) return x;
+  const w=nm.split(/\s+/); x=A.filter(a=>{ const v=norm(a).split(/\s+/); return v[0]===w[0]&&(v.length===1||w.length===1||v.slice(1).some(t=>w.includes(t))); }); if(x.length===1) return x[0];
+  x=A.filter(a=>norm(a).split(/\s+/)[0]===w[0]); return x.length===1?x[0]:""; }
+const lastResp=()=>meuResp()||LS.get("resp:"+(S.myId||""),"");
 
+/* depois de cadastrar: imprimir as etiquetas na hora, sem esperar a confirmação */
+function posCadastro(id,d){
+  const pend=situCadastro(id)==="pendente"; const io={ids:d.ids||[],q:d.idsQ||{}}; const n=io.ids.reduce((s,k)=>s+((io.q[k])||1),0);
+  const m=modal("Amostra cadastrada",`<div class="ref full"><div><div class="prod">${esc(d.produto)}</div><div class="sub">Lote <span class="lote">${esc(d.lote)}</span> · ${n} etiqueta${n===1?"":"s"}</div></div></div>
+    <p class="full" style="margin:0">${pend?"O saldo entra no estoque depois que alguém com <b>acesso total</b> confirmar o cadastro. <b>As etiquetas já podem ser impressas agora.</b>":"As etiquetas já podem ser impressas."}</p>`,
+    `<button type="button" class="btn" id="pc_out">Cadastrar outra</button><button type="button" class="btn" id="pc_dia">Etiquetas do dia</button><button type="button" class="btn primary" id="pc_etq">🏷 Imprimir etiquetas deste lote</button>`);
+  const q=x=>m.ov.querySelector(x);
+  q("#pc_etq").onclick=()=>{ m.close(); formEtiquetas(id); };
+  q("#pc_dia").onclick=()=>{ m.close(); formEtqLote(); };
+  q("#pc_out").onclick=()=>{ m.close(); formAmostra(); };
+}
 function formAmostra(a){
   if(S.readonly) return; if(a&&!FULL()) return;
   const ed=!!a; a=a||{tipo:S.cfg.tipos[0],unidade:S.cfg.unidades[0],responsavel:lastResp(),fabricacao:hoje()};
@@ -1994,11 +2013,11 @@ function formAmostra(a){
       NST=entrarLinhas({ids:[],q:{},kg:{},emb:{},fab:{}},v.rows); qtd=v.rows.reduce((s,x)=>s+x.n,0); }
     const dup=S.amostras.find(x=>x.id!==a.id&&norm(x.produto)===norm(d.produto)&&norm(x.lote)===norm(d.lote)&&x.tipo===d.tipo&&!x.descartada);
     if(dup&&!err.dataset.dupok){ err.textContent="Já existe esse produto/lote/tipo em estoque. Para somar unidades use “+ Entrada” no lote existente. Clique de novo para cadastrar mesmo assim."; err.dataset.dupok="1"; return; }
-    if(d.responsavel) LS.set("resp",d.responsavel);
+    if(d.responsavel) LS.set("resp:"+(S.myId||""),d.responsavel);
     m.close();
     if(ed) await guard(()=>store.updateAmostra(a.id,{...d,atualizadoEm:hoje()}),"Amostra atualizada");
     else { d.ids=NST.ids; d.idsQ=NST.q; d.idsKg=NST.kg; d.idsEmb=NST.emb; d.idsFab=NST.fab||{}; let nid=null; const okA=await guard(async()=>{ nid=await store.addAmostra(d,qtd,d.responsavel); },"Amostra cadastrada");
-      if(okA&&nid) setTimeout(()=>toast("Cadastrou todas? Imprima as etiquetas em Estoque → 🏷 Imprimir etiquetas"),2600); }
+      if(okA&&nid) setTimeout(()=>posCadastro(nid,d),350); }
   };
 }
 
@@ -2009,7 +2028,7 @@ function formMov(id, tipo, clienteId, opt){
   const elig=R.filter(x=>tipo==="entrada"?!x.descartada:(x.disp>0&&!x.descartada)).sort((a,b)=>a.produto.localeCompare(b.produto,"pt")||String(a.lote).localeCompare(String(b.lote)));
   if(!r&&!elig.length){ toast("Não há amostras com saldo para retirar."); return; }
   const titles={saida:"Registrar retirada",entrada:"Registrar entrada",descarte:"Registrar descarte"};
-  const motivos= tipo==="descarte"? S.cfg.motivos.filter(m=>/descarte/i.test(m)) : tipo==="entrada"? ["Complemento de amostra","Retorno do fracionamento","Devolução","Ajuste de inventário"] : S.cfg.motivos.filter(m=>!/descarte/i.test(m));
+  const motivos= tipo==="descarte"? S.cfg.motivos.filter(m=>/descarte/i.test(m)) : tipo==="entrada"? ["Envase em andamento","Complemento de amostra","Retorno do fracionamento","Devolução","Ajuste de inventário"] : S.cfg.motivos.filter(m=>!/descarte/i.test(m));
   const sel=`<div class="field"><label for="m_lotq">Lote *</label><input id="m_lotq" autocomplete="off" value="${r?esc(r.lote):""}" placeholder="Digite o lote, ex.: 31484-1" style="font-family:var(--mono)"${r?" readonly":""}></div>
     <div class="field"><label for="m_saldov">Saldo disponível</label><input id="m_saldov" readonly tabindex="-1" placeholder="—" style="font-family:var(--mono)"></div>
     <div class="field full"><label>Produto</label><div id="m_prodv" class="fieldbox" aria-live="polite"></div></div>
@@ -2140,7 +2159,7 @@ function formMov(id, tipo, clienteId, opt){
     if(cat==="Outras saídas"&&!q("#m_obs").value.trim()){ err.textContent="Em “Outras saídas”, informe para onde foram as amostras."; q("#m_obs").focus(); return; }
     if((cat==="Cliente"||cat==="Laboratório externo")&&!cli){ err.textContent=`Escolha ${cat==="Cliente"?"o cliente":"o laboratório"} que vai receber a amostra. Se não está na lista, cadastre na aba Clientes / Lab. externo.`; return; }
     if(tipo==="saida"&&/cliente|externa/i.test(q("#m_mot").value)&&!cli){ err.textContent="Escolha o cliente ou laboratório que vai receber a amostra. Se não está na lista, cadastre na aba Clientes / Lab. externo."; return; }
-    LS.set("resp",resp); m.close();
+    LS.set("resp:"+(S.myId||""),resp); m.close();
     const extra=cli?{clienteId:cli.id,cliente:cli.nome}:{};
     const io=idsOf(r);
     const est=estKg();
@@ -2213,7 +2232,7 @@ function formFrac(id,pre){
     const kt=q("#fr_kg").value.trim(), kv=kt?parseKg(kt):null; if(kt&&kv==null){ err.textContent="O peso aberto não é um número válido. Use, por exemplo, 25,000."; return; }
     let RW=[]; if(!depois){ const v=RE.validate(); if(v.err){ err.textContent=v.err; return; } RW=v.rows; if(!RW.length){ err.textContent="Inclua os frascos que voltam ao estoque, ou marque “Registrar os frascos depois”."; return; } }
     if(!resp){ err.textContent="Selecione o responsável."; return; } if(!data){ err.textContent="Informe a data."; return; }
-    LS.set("resp",resp); m.close();
+    LS.set("resp:"+(S.myId||""),resp); m.close();
     { const fo=idsOf(S.amostras.find(x=>x.id===r.id)).fab||{}; const f=Object.keys(selQ).map(k=>fo[k]).find(Boolean); if(f) RW.forEach(x=>{ if(!x.fab) x.fab=f; }); }
     const fracId=uid(); const obs=q("#fr_obs").value.trim(); const kOut=r3(kv!=null?kv:est());
     const tok=Object.keys(selQ).map(i=>unOf(i)>1?`${i}x${selQ[i]}`:i).join(", ");
@@ -2294,7 +2313,7 @@ function reclassificar(id){
     if(kgTxt&&kgVal==null){ err.textContent="O peso não é um número válido. Use, por exemplo, 6,035."; return; }
     if(!data){ err.textContent="Informe a data."; return; }
     if(!resp){ err.textContent="Selecione o responsável."; return; }
-    LS.set("resp",resp); m.close();
+    LS.set("resp:"+(S.myId||""),resp); m.close();
     const cli=S.clientes.find(c=>c.id===q("#rc_cli").value); const obs=q("#rc_obs").value.trim();
     const est=Object.keys(selQ).reduce((s,i)=>s+kgU(i)*selQ[i],0); const kgMov=Math.round(((kgVal!=null)?kgVal:est)*1000)/1000;
     // volumes que mudam
@@ -2369,7 +2388,7 @@ function ajustarLote(id){
     if(!(novo>=0)||Math.round(novo)!==novo){ err.textContent="O saldo precisa ser um número inteiro, zero ou maior."; return; }
     if(!resp){ err.textContent="Selecione o responsável pelo ajuste."; return; }
     if(!mot){ err.textContent="Informe o motivo do ajuste."; return; }
-    LS.set("resp",resp); m.close();
+    LS.set("resp:"+(S.myId||""),resp); m.close();
     const ids=L.map(x=>x.id), qq={}, kg={}; L.forEach(x=>{ if(x.n>1) qq[x.id]=x.n; if(x.kg) kg[x.id]=Math.round(x.kg*1000)/1000; });
     const t=L.reduce((s,x)=>s+x.n,0);
     const conf=t===novo?"":`Após ajuste: os IDs somam ${t} volume(s); o saldo do lote é ${novo}.`;
@@ -2554,7 +2573,7 @@ async function aplicarControle(){
   if(!CTRL||!FULL()) return; const {C}=CTRL; const resp=$("#ct_resp").value; if(!resp){ toast("Selecione o responsável."); return; }
   const fazN=$("#ct_nov").checked, fazA=$("#ct_aj").checked; const tot=(fazN?C.novos.length:0)+(fazA?C.ajustes.length:0); if(!tot) return;
   confirmar("Aplicar atualização da planilha",`Serão ${fazN?`cadastrados ${C.novos.length} lotes novos`:""}${fazN&&fazA?" e ":""}${fazA?`ajustados ${C.ajustes.length} lotes`:""}, para o app ficar igual à planilha. Cada mudança fica registrada como lançamento confirmado, com o motivo “Atualização pela planilha de controle”.`,"Aplicar",async()=>{
-    LS.set("resp",resp); const prog=()=>$("#ct_prog"); let n=0, err=0; const dt=hoje(); const mot="Atualização pela planilha de controle";
+    LS.set("resp:"+(S.myId||""),resp); const prog=()=>$("#ct_prog"); let n=0, err=0; const dt=hoje(); const mot="Atualização pela planilha de controle";
     const tick=()=>{ n++; const p=prog(); if(p) p.textContent=`Gravando… ${n} de ${tot}`; };
     if(fazN) for(const L of C.novos){ try{
         const id=await store.addAmostra({produto:L.produto,lote:L.lote,mapa:mapaDe(L.produto),codigo:codigoDe(L.produto),fabricacao:L.fab,validade:L.val||(L.fab?mais2anos(L.fab):""),local:L.local,tipo:"Retenção",unidade:"un",responsavel:resp,
@@ -2854,7 +2873,7 @@ function formWA(){
 /* ======================= Exportar ======================= */
 function exportMenu(){
   const de0=hoje().slice(0,8)+"01";
-  const sec=[["res","Resumo do estoque",true],["est","Estoque atual (lotes com saldo, IDs e embalagens)",true],["ven","Vencidas e a vencer",true],["mov","Movimentações do período",true],["frac","Fracionamentos aguardando os frascos",true]];
+  const sec=[["res","Resumo do estoque",true],["est","Estoque atual (lotes com saldo, IDs e embalagens)",true],["pes","Peso por amostra (cada ID com embalagem, volumes e peso)",false],["ven","Vencidas e a vencer",true],["mov","Movimentações do período",true],["frac","Fracionamentos aguardando os frascos",true]];
   const md=modal("Exportar relatório",`
     <div class="full" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">
       <label class="expopt"><input type="radio" name="ex_fmt" value="pdf" checked><span><b>Relatório em PDF</b><br><span class="sub">Pronto para imprimir, arquivar ou enviar por e-mail</span></span></label>
@@ -2915,6 +2934,11 @@ function filtroExp(f){ f=f||{}; const set=f.ids&&f.ids.length?new Set(f.ids):nul
   return {set,okA,okM,okL,txt,lotes,ativo:!!(set||pf)}; }
 const PDF_LIBS=["https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js","https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"];
 const loadScript=src=>new Promise((ok,ko)=>{ const t=document.createElement("script"); t.src=src; t.onload=ok; t.onerror=ko; document.head.appendChild(t); });
+/* linhas do detalhamento de peso por amostra (ID) */
+function pesoPorAmostra(R){ const out=[];
+  R.forEach(r=>{ const io=idsOf(r); io.ids.forEach(k=>{ const e=io.emb[k]||"", n=(io.q&&io.q[k])||1, kg=Number(io.kg[k])||0, d=datasId(r,k);
+    out.push({r,id:baseId(k,e),emb:e,n,kg,ku:n?kg/n:0,fab:d.fab,val:d.val}); }); });
+  return out; }
 async function gerarPDF(o){
   toast("Gerando o PDF…");
   try{ if(!window.jspdf) await loadScript(PDF_LIBS[0]); if(!window.jspdf.jsPDF.API.autoTable) await loadScript(PDF_LIBS[1]); }
@@ -2958,6 +2982,16 @@ async function gerarPDF(o){
       ativas.map(r=>{ const io=idsOf(r); return [r.produto,r.lote,r.tipo||"",fmtD(r.validade),r.descartada?"Descartada":r.saldo>0?(ST_LABEL[r.st]||""):"Sem saldo",`${nf(r.saldo)} ${r.unidade||"un"}`,fkg(kgOf(r)),r.local||"",io.ids.map(i=>idLabel(i,io.q,io.kg,io.emb)).join("; ")]; }),
       {0:{cellWidth:58},1:{cellWidth:20,fontStyle:"bold"},2:{cellWidth:24},3:{cellWidth:18},4:{cellWidth:18},5:{cellWidth:16,halign:"right"},6:{cellWidth:17,halign:"right"},7:{cellWidth:28},8:{cellWidth:"auto",fontSize:6.8}},
       {didParseCell:d=>{ if(d.section==="body"&&d.column.index===4){ const r=ativas[d.row.index]; if(r){ d.cell.styles.textColor=stCor(r.st); d.cell.styles.fontStyle="bold"; } } }});
+  }
+  if(o.pes){
+    const P=pesoPorAmostra(ativas); const tk=P.reduce((s,x)=>s+x.kg,0), tn=P.reduce((s,x)=>s+x.n,0);
+    titulo("Peso por amostra",`${P.length} ID${P.length===1?"":"s"} · ${nf(tn)} volume${tn===1?"":"s"} · ${fkg(tk)} kg`);
+    const body=[]; let lote=null, sk=0, sn=0; const fecha=()=>{ if(lote) body.push([{content:`Total do lote ${lote.lote}`,colSpan:5,styles:{fontStyle:"bold",halign:"right"}},{content:nf(sn),styles:{fontStyle:"bold",halign:"right"}},{content:fkg(sk),styles:{fontStyle:"bold",halign:"right"}},{content:"",colSpan:2}]); };
+    P.forEach(x=>{ if(lote!==x.r){ fecha(); lote=x.r; sk=0; sn=0; } sk+=x.kg; sn+=x.n;
+      body.push([x.r.produto,x.r.lote,x.id,x.emb,fmtD(x.fab),nf(x.n),fkg(x.kg),x.n>1&&x.kg?fkg(x.ku):"",fmtD(x.val)]); });
+    fecha();
+    tabela(["Produto","Lote","ID","Embalagem","Envase","Volumes","Peso (kg)","Peso/volume (kg)","Validade"],body,
+      {0:{cellWidth:80},1:{cellWidth:22,fontStyle:"bold"},2:{cellWidth:18,fontStyle:"bold"},3:{cellWidth:36},4:{cellWidth:20},5:{cellWidth:18,halign:"right"},6:{cellWidth:22,halign:"right"},7:{cellWidth:26,halign:"right"},8:{cellWidth:"auto"}});
   }
   if(o.ven){
     const V=ativas.filter(r=>r.st==="vencida"||r.st==="avencer").sort((a,b)=>String(a.validade).localeCompare(String(b.validade)));
@@ -3012,6 +3046,7 @@ async function exportar(f){
   const add=(name,data,cols)=>{ const ws=XLSX.utils.json_to_sheet(data.length?data:[{"":"Sem registros"}]); ws["!cols"]=cols.map(w=>({wch:w})); XLSX.utils.book_append_sheet(wb,ws,name); };
   const cw=[44,20,12,14,20,14,12,12,10,12,8,8,22,14,16,30];
   add("Estoque",est,cw);
+  add("Peso por amostra",pesoPorAmostra(R.filter(r=>FX.set?true:(r.saldo>0&&!r.descartada))).map(x=>({"Produto":x.r.produto,"Lote":x.r.lote,"ID":x.id,"Embalagem":x.emb,"Data de envase":fmtD(x.fab),"Validade":fmtD(x.val),"Volumes":x.n,"Peso total (kg)":Math.round(x.kg*1000)/1000,"Peso por volume (kg)":Math.round(x.ku*1000)/1000,"Local":x.r.local||""})),[44,14,10,20,14,12,9,15,18,16]);
   add("Vencidas",est.filter(x=>x["Situação"]==="Vencida"),cw);
   const cn=id=>{ const c=S.clientes.find(x=>x.id===id); return c?c:{}; };
   if(S.clientes.length) add("Clientes e laboratórios",S.clientes.slice().sort((a,b)=>a.nome.localeCompare(b.nome,"pt")).map(c=>({"Nome":c.nome,"Tipo":c.tipo||"Cliente","País":c.pais||"","Cidade":c.cidade||"","Contato":c.contato||"","E-mail / telefone":c.email||"","Observação":c.obs||""})),[28,18,14,18,20,26,30]);
