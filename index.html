@@ -316,7 +316,17 @@ td>.rowacts{min-width:172px}
 .ptabs::-webkit-scrollbar{display:none}
 .ptab{flex:0 0 auto;min-height:44px;padding:0 18px;border-radius:12px;background:var(--sunk);border:1px solid var(--line);color:var(--muted);font:600 15px var(--body);cursor:pointer;white-space:nowrap}
 .ptab[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.mobq{display:none;gap:10px;margin-bottom:14px}
+.mobq{display:none;gap:10px;margin-bottom:14px;flex-wrap:wrap}.mobq>.btn{flex:1}.mobq .mobqr{flex-basis:100%;min-height:52px;font-size:16px}
+.qri{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;vertical-align:-5px;margin-right:4px}
+.qrbox{position:relative;width:100%;aspect-ratio:3/4;max-height:62vh;background:#000;border-radius:14px;overflow:hidden}
+.qrbox video{width:100%;height:100%;object-fit:cover;display:block}
+.qrbox .qrmira{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.qrbox .qrmira i{width:62%;aspect-ratio:1;border-radius:18px;box-shadow:0 0 0 9999px rgba(0,0,0,.42);outline:3px solid rgba(255,255,255,.9);outline-offset:-3px}
+.qrbox .qrmira i.ok{outline-color:#3ad07a}
+.qrbox .qrline{position:absolute;left:19%;right:19%;height:2px;background:#ff4d6d;box-shadow:0 0 10px #ff4d6d;top:30%;animation:qrl 2s ease-in-out infinite alternate}
+@keyframes qrl{to{top:68%}}
+@media (prefers-reduced-motion:reduce){.qrbox .qrline{animation:none;top:50%}}
+.qrmsg{min-height:22px;margin-top:8px;text-align:center}
 .mlist{display:flex;flex-direction:column;gap:12px}
 .mcard{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--c,var(--accent));border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-width:0}
 .mrow{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;min-width:0}
@@ -378,7 +388,7 @@ td>.rowacts{min-width:172px}
   .tb-row{min-height:68px}
   #tbTitle{font-size:28px;font-weight:800;letter-spacing:-.02em}
   .tb-title .brand-mark,.tb-name span{display:none}
-  .actions #btnExport,.actions #btnRetirar,.actions #btnNova,.actions .iconbtn{display:none}
+  .actions #btnQr,.actions #btnExport,.actions #btnRetirar,.actions #btnNova,.actions .iconbtn{display:none}
   .actions{gap:4px}
   .ibtn{display:grid}
   .ptabs{display:flex}
@@ -743,12 +753,14 @@ td>.rowacts{min-width:172px}
         <div class="tb-title"><div class="brand-mark" aria-hidden="true">AP</div><div class="tb-name"><b id="tbTitle">Painel</b><span id="tbSub">Amostras de Produto Acabado</span></div></div>
         <div class="actions">
           <button class="btn iconbtn mobonly" id="btnSkin" title="Trocar tema" aria-label="Trocar tema" style="font-size:18px">◐</button>
+          <button class="ibtn" id="ibQr" title="Ler QR code" aria-label="Ler QR code"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3"/><path d="M16 4h3a1 1 0 0 1 1 1v3"/><path d="M20 16v3a1 1 0 0 1-1 1h-3"/><path d="M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 12h8"/></svg></button>
           <button class="ibtn" id="ibExport" title="Exportar Excel ou PDF" aria-label="Exportar Excel ou PDF"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 21h16"/></svg></button>
           <button class="ibtn" id="ibWa" title="Enviar alertas pelo WhatsApp" aria-label="Enviar alertas pelo WhatsApp"><svg viewBox="0 0 24 24"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 9.5c.3 2 2.5 4.2 4.6 4.6l1.2-1.2 1.7.8c-.3 1.2-1.3 1.8-2.4 1.6-3.2-.6-5.4-2.9-6-6-.2-1.1.4-2.1 1.6-2.4l.8 1.7z" style="stroke-width:1.2"/></svg></button>
           <button class="ibtn" id="ibBell" title="Vencidas" aria-label="Ver vencidas"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="count cntVenc" hidden>0</span></button>
           <button class="ibtn" id="ibSkin" title="Trocar tema" aria-label="Trocar tema"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" style="fill:currentColor"/></svg></button>
           <button class="ibtn" id="ibSair" title="Sair" aria-label="Sair" hidden><svg viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></svg></button>
           <button class="btn iconbtn mobonly" id="btnSair2" title="Sair" aria-label="Sair" hidden style="font-size:16px">⏻</button>
+          <button class="btn" id="btnQr" title="Ler o QR code da etiqueta com a câmera">▣ <span class="lbl">Ler QR</span></button>
           <button class="btn" id="btnExport" title="Exportar relatório em Excel ou PDF">⭳ <span class="lbl">Exportar</span></button>
           <button class="btn" id="btnRetirar" title="Registrar retirada">− <span class="lbl">Registrar retirada</span></button>
           <button class="btn primary" id="btnNova" title="Nova amostra">+ <span class="lbl">Nova amostra</span></button>
@@ -1117,6 +1129,8 @@ document.getElementById("skinSel").addEventListener("change",e=>applySkin(e.targ
 document.getElementById("ibSkin").addEventListener("click",()=>document.getElementById("btnSkin").click());
 document.getElementById("ibBell").addEventListener("click",()=>{ setTab("vencidas"); window.scrollTo(0,0); });
 document.getElementById("ibWa").addEventListener("click",()=>formWA());
+document.getElementById("ibQr").addEventListener("click",()=>lerQR());
+document.getElementById("btnQr").addEventListener("click",()=>lerQR());
 document.getElementById("ibExport").addEventListener("click",()=>exportMenu());
 document.getElementById("ibSair").addEventListener("click",()=>sairApp());
 window.matchMedia("(max-width:859px)").addEventListener("change",()=>render());
@@ -1391,7 +1405,7 @@ const isMobile=()=>window.matchMedia("(max-width:859px)").matches;
 const ST_COLOR={aguard:"var(--warn)",ok:"var(--ok)",avencer:"var(--warn)",vencida:"var(--bad)",esgotada:"var(--idle)",descartada:"var(--idle)"};
 function ptabs(obj,key,list){ return `<div class="ptabs" role="group">${list.map(([v,l])=>`<button type="button" class="ptab" data-act="pt" data-o="${obj}" data-k="${key}" data-v="${v}" aria-pressed="${S[obj][key]===v}">${l}</button>`).join("")}</div>`; }
 function instalarCard(){ return INSTALL_EVT?`<div class="panel" style="flex-direction:row;align-items:center;gap:12px;flex-wrap:wrap"><img src="icones/icone-192.png" alt="" width="44" height="44" style="border-radius:10px"><div style="flex:1;min-width:180px"><b>Instale o app neste aparelho</b><div class="sub">Abre em tela cheia, com ícone próprio, como um aplicativo.</div></div><button class="btn primary" data-act="instalar">Instalar</button></div>`:""; }
-function mobQuick(){ return S.readonly?"":`<div class="mobq"><button class="btn primary" data-act="qnova">+ Nova amostra</button><button class="btn" data-act="qret">Registrar retirada</button></div>`; }
+function mobQuick(){ return S.readonly?"":`<div class="mobq"><button class="btn primary mobqr" data-act="qscan"><svg class="qri" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3"/><path d="M16 4h3a1 1 0 0 1 1 1v3"/><path d="M20 16v3a1 1 0 0 1-1 1h-3"/><path d="M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 12h8"/></svg> Ler QR code da etiqueta</button><button class="btn primary" data-act="qnova">+ Nova amostra</button><button class="btn" data-act="qret">Registrar retirada</button></div>`; }
 function diasTxt(r){ if(r.dias==null||r.descartada||r.saldo<=0) return ""; return r.dias<=0?`vencida há ${-r.dias} d`:`${r.dias} dias`; }
 function fracNota(r,ro){ const F=fracAbertos(r.id); if(!F.length) return ""; return `<div class="mmeta" style="color:var(--warn)">🧪 ${F.length===1?"Fracionamento":F.length+" fracionamentos"} aguardando os frascos${ro?"":` · <button type="button" class="linkbtn" data-act="fracret" data-id="${F[0].id}" style="color:inherit;text-decoration:underline">registrar frascos</button>`}</div>`; }
 function cardAmostra(r,ro){
@@ -1824,6 +1838,7 @@ $("#main").addEventListener("click", async e=>{
   if(act==="pt"){ const o=S[b.dataset.o]; o[b.dataset.k]=b.dataset.v; const map={f:{status:"fst"},fm:{tipo:"mtp"},fc:{tipo:"ctp"},fe:{cat:"ecat"}}; const sel=$("#"+((map[b.dataset.o]||{})[b.dataset.k]||"_")); if(sel) sel.value=b.dataset.v; b.parentElement.querySelectorAll(".ptab").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); MOBLIM.estoque=40; MOBLIM.movs=40; MOBLIM.evid=40; refresh(true); return; }
   if(act==="mais"){ MOBLIM[b.dataset.k]+=40; refresh(true); return; }
   if(act==="qnova"){ $("#btnNova").click(); return; }
+  if(act==="qscan"){ lerQR(); return; }
   if(act==="qret"){ $("#btnRetirar").click(); return; }
   if(act==="nova") formAmostra();
   else if(act==="gotab") setTab(b.dataset.tab);
@@ -2709,6 +2724,52 @@ function imprimirEtq(pages,ori){
 /* QR code lido pela câmera: abre o app em #qr=<amostra>~<ID> */
 var QR_PEND=(location.hash.match(/^#qr=([^~]+)~(.+)$/)||[]).slice(1).map(qrDec);
 window.addEventListener("hashchange",()=>{ const m=location.hash.match(/^#qr=([^~]+)~(.+)$/); if(m){ QR_PEND=[qrDec(m[1]),qrDec(m[2])]; render(); } });
+
+/* ---------- Leitor de QR code dentro do app (câmera do celular) ---------- */
+let _jsqr=null;
+const carregaJsQR=()=>_jsqr||(_jsqr=loadScript("https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js").catch(()=>loadScript("https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js")).then(()=>{ if(!window.jsQR) throw new Error("jsQR"); }).catch(e=>{ _jsqr=null; throw e; }));
+async function detectorQR(){
+  if("BarcodeDetector" in window){ try{ const f=await BarcodeDetector.getSupportedFormats(); if(f.includes("qr_code")){ const d=new BarcodeDetector({formats:["qr_code"]}); return async src=>{ const r=await d.detect(src); return r.length?r[0].rawValue:null; }; } }catch(e){} }
+  await carregaJsQR(); const cv=document.createElement("canvas"), cx=cv.getContext("2d",{willReadFrequently:true});
+  return async src=>{ const w=src.videoWidth||src.naturalWidth||src.width, h=src.videoHeight||src.naturalHeight||src.height; if(!w||!h) return null;
+    const k=Math.min(1,960/Math.max(w,h)); cv.width=Math.round(w*k); cv.height=Math.round(h*k); cx.drawImage(src,0,0,cv.width,cv.height);
+    const im=cx.getImageData(0,0,cv.width,cv.height); const r=window.jsQR(im.data,im.width,im.height,{inversionAttempts:"dontInvert"}); return r?r.data:null; };
+}
+/* texto lido → [amostra, chave do ID] */
+function qrDoTexto(t){ const m=String(t||"").match(/#qr=([^~\s]+)~(\S+)/); return m?[qrDec(m[1]),qrDec(m[2])]:null; }
+function lerQR(){
+  if(S.mode==="loading"||S.mode==="auth"){ toast("Entre no app antes de ler o QR code."); return; }
+  const body=`<div class="full"><div class="qrbox"><video id="qr_v" playsinline muted autoplay></video><div class="qrmira"><i id="qr_m"></i></div><div class="qrline" id="qr_l"></div></div>
+    <div class="qrmsg sub" id="qr_msg" role="status" aria-live="polite">Abrindo a câmera…</div>
+    <div class="toolbar" style="justify-content:center;gap:8px;margin-top:6px"><button type="button" class="btn sm" id="qr_luz" hidden>🔦 Lanterna</button><label class="btn sm" style="cursor:pointer">🖼 Ler de uma foto<input type="file" accept="image/*" id="qr_foto" hidden></label></div></div>`;
+  const m=modal("Ler QR code da etiqueta",body,`<button type="button" class="btn" data-close>Fechar</button>`);
+  const q=x=>m.ov.querySelector(x), msg=t=>{ const e=q("#qr_msg"); if(e) e.textContent=t; };
+  let stream=null, vivo=true, det=null, luz=false, ultimo="", ultT=0;
+  const parar=()=>{ vivo=false; if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; } };
+  const fechar0=m.close; m.close=()=>{ parar(); fechar0(); };
+  new MutationObserver((_,o)=>{ if(!document.body.contains(m.ov)){ parar(); o.disconnect(); } }).observe(document.body,{childList:true,subtree:true});
+  const achou=txt=>{ const par=qrDoTexto(txt);
+    if(!par){ if(txt!==ultimo||Date.now()-ultT>3000){ ultimo=txt; ultT=Date.now(); msg("Este QR code não é de uma etiqueta do app Amostras PA."); if(navigator.vibrate) navigator.vibrate([40,60,40]); } return false; }
+    if(!S.amostras.some(a=>a.id===par[0])){ msg("Amostra deste QR code não encontrada. Ela pode ter sido excluída."); return false; }
+    const mi=q("#qr_m"); if(mi) mi.classList.add("ok"); if(navigator.vibrate) navigator.vibrate(80);
+    parar(); setTimeout(()=>{ m.close(); qrAbrir(par[0],par[1]); },150); return true; };
+  q("#qr_foto").addEventListener("change",async ev=>{ const f=ev.target.files&&ev.target.files[0]; if(!f) return; msg("Lendo a foto…");
+    try{ det=det||await detectorQR(); const img=new Image(); img.src=URL.createObjectURL(f); await img.decode(); const t=await det(img); URL.revokeObjectURL(img.src);
+      if(!t){ msg("Não encontrei QR code na foto. Tente de mais perto, com a etiqueta inteira e sem reflexo."); return; } achou(t); }
+    catch(e){ msg("Não foi possível ler a foto."); } ev.target.value=""; });
+  (async()=>{
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ msg("Este navegador não libera a câmera. Use “Ler de uma foto”."); q("#qr_l").hidden=true; return; }
+    try{ stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}},audio:false}); }
+    catch(e){ q("#qr_l").hidden=true; msg(e&&e.name==="NotAllowedError"?"A câmera foi bloqueada. Libere a câmera para este site nas configurações do navegador (cadeado ao lado do endereço) ou use “Ler de uma foto”.":"Não foi possível abrir a câmera. Use “Ler de uma foto”."); return; }
+    if(!vivo){ parar(); return; }
+    const v=q("#qr_v"); v.srcObject=stream; try{ await v.play(); }catch(e){}
+    const tr=stream.getVideoTracks()[0]; try{ const cap=tr.getCapabilities&&tr.getCapabilities(); if(cap&&cap.torch){ const b=q("#qr_luz"); b.hidden=false; b.onclick=async()=>{ luz=!luz; try{ await tr.applyConstraints({advanced:[{torch:luz}]}); }catch(e){} }; } }catch(e){}
+    try{ det=await detectorQR(); }catch(e){ msg("Não foi possível carregar o leitor. Verifique a internet e tente de novo."); return; }
+    msg("Aponte a câmera para o QR code da etiqueta.");
+    const loop=async()=>{ if(!vivo) return; try{ if(v.readyState>=2){ const t=await det(v); if(t&&achou(t)) return; } }catch(e){} setTimeout(()=>requestAnimationFrame(loop),120); };
+    loop();
+  })();
+}
 function qrCheck(){ if(!QR_PEND||!QR_PEND.length||S.mode==="loading"||S.mode==="auth"||!S.amostras.length) return; const [aid,key]=QR_PEND; QR_PEND=[];
   try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){}
   setTimeout(()=>qrAbrir(aid,key),60); }
