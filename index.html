@@ -280,6 +280,7 @@ td>.rowacts{min-width:172px}
 .pvtab td,.pvtab th{white-space:nowrap;font-size:12.5px}
 .appver{font-size:11.5px;color:var(--muted);order:99;margin-top:4px}
 .dhora{display:flex;gap:6px}.dhora input[type=date]{flex:1;min-width:0}.dhora .mvhora{flex:0 0 112px;width:112px}
+.mvids{white-space:normal;max-width:230px;overflow-wrap:anywhere;line-height:1.35}
 .elrow{padding:10px 12px;border-top:1px solid var(--line)}.elrow:first-child{border-top:0}
 .elhead{display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:13.5px}
 .elids{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0 28px}
@@ -903,7 +904,7 @@ const S = { role:"total", isOwner:false, myId:null, canW:null, acessos:{}, pesso
   fm:{ q:"", tipo:"", resp:"", de:"", ate:"", sit:"", dest:"" },
   fe:{ cat:"", q:"", foto:"", de:"", ate:"" } };
 let db=null, me=null, pendingRefresh=false;
-const APP_VERSAO="10/12/2026 19:40";
+const APP_VERSAO="10/12/2026 19:50";
 const FULL=()=>S.role==="total";
 const ROLE_LABEL={total:"Acesso total",operador:"Inclusão e saída",leitura:"Visualização",bloqueado:"Sem acesso",pendente:"Aguardando liberação"};
 function computeRole(){
@@ -1109,6 +1110,7 @@ function aplicarPlano(io,m){
 }
 const horaAgora=()=>{ const d=new Date(); return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); };
 let MV_HORA=null; const setHora=v=>{ MV_HORA={v:v||"",t:Date.now()}; };
+const idsCurto=t=>{ const L=String(t).split(/,\s+/).filter(Boolean); const v=L.slice(0,4).join(", "); return `<div class="sub mvids" title="${esc(String(t))}">ID ${esc(v)}${L.length>4?` <b>+${L.length-4}</b>`:""}</div>`; };
 const fmtDM=m=>fmtD(m.data)+(m.hora?" "+m.hora:"");
 const lancInfo=m=>{ const f=x=>x?new Date(x).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}):""; return [m.criadoEm?`Lançado${m.porNome?" por "+m.porNome:""} em ${f(m.criadoEm)}`:"",m.confirmadoEm?`Confirmado${m.confirmadoNome?" por "+m.confirmadoNome:""} em ${f(m.confirmadoEm)}`:"",m.recusadoEm?`Recusado${m.recusadoNome?" por "+m.recusadoNome:""} em ${f(m.recusadoEm)}`:""].filter(Boolean).join(" · "); };
 const campoHora=(id,data)=>`<input id="${id}" class="mvhora" type="time" value="${horaAgora()}" aria-label="Hora da movimentação" title="Hora da movimentação (deixe em branco se não souber)">`;
@@ -1734,7 +1736,7 @@ function dataMovs(){
   return resumo+`
   <div class="tablebox"><table><thead><tr><th>Data</th><th>Tipo</th><th>Produto</th><th>Lote</th><th class="num">Qtd</th><th>Motivo</th><th>Destino</th><th>Responsável</th><th>Obs.</th><th></th></tr></thead><tbody>
   ${M.slice(0,500).map(m=>`<tr class="row"><td class="mono" title="${esc(lancInfo(m))}">${fmtDM(m)}</td><td class="nowrap mv-${m.tipo}"><b>${MV_LABEL[m.tipo]||esc(m.tipo)}</b>${m.status==="pendente"?`<div class="sub" style="color:var(--warn)">⏳ aguardando confirmação</div>`:m.status==="recusada"?`<div class="sub" style="color:var(--bad)" title="${esc(m.recusaMotivo||"")}">✕ recusada</div>`:""}</td>
-    <td class="prod">${esc(m.produto)}</td><td class="mono">${esc(m.lote)}${m.ids?`<div class="sub">ID ${esc(m.ids)}</div>`:""}${m.kg?`<div class="sub">${fkg(m.kg)} kg</div>`:""}</td>
+    <td class="prod">${esc(m.produto)}</td><td class="mono">${esc(m.lote)}${m.ids?idsCurto(m.ids):""}${m.kg?`<div class="sub">${fkg(m.kg)} kg</div>`:""}</td>
     <td class="num">${Number(m.qtd)===0?"":(m.tipo==="entrada"||m.tipo==="reclass_in"||m.tipo==="ajuste"&&m.qtd>0?"+":"−")}${nf(Math.abs(m.qtd))}</td>
     <td>${esc(m.motivo||"")}</td><td>${esc(m.cliente||m.destino||"")}</td><td class="nowrap">${esc(m.responsavel||"")}</td><td class="sub"><div class="obsc" title="${esc(obsMov(m))}">${esc(obsMov(m))}</div></td>
     <td><div class="rowacts">${podeConfirmar(m)?`<button class="btn sm primary" data-act="confmov" data-id="${m.id}">Confirmar</button><button class="btn sm danger" data-act="recmov" data-id="${m.id}">Recusar</button>`:""}${m.status==="pendente"&&m.por===S.myId&&!podeConfirmar(m)?`<button class="btn sm" data-act="canmov" data-id="${m.id}">Cancelar</button>`:""}${m.tipo==="saida"||m.tipo==="descarte"?`<button class="btn sm" data-act="evid" data-id="${m.id}" title="Fotos de evidência">📷 ${m.fotos||0}</button>`:""}${!FULL()||S.readonly?"":`<button class="btn sm" data-act="delmov" data-id="${m.id}" title="Desfazer lançamento">Desfazer</button>`}</div></td></tr>`).join("")}
