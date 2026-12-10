@@ -1226,6 +1226,9 @@ const CONF_LABEL={todos:"Todas as entradas, retiradas e descartes (confirmação
 function precisaConfirmar(tipo){ if(S.mode!=="db") return false; if(!["entrada","saida","descarte"].includes(tipo)) return false;
   const c=S.cfg.confirmacao||"todos"; if(c==="off") return false; if(c==="operador") return S.role!=="total"; return true; }
 function pendencias(){ const o={}; for(const m of S.movs){ if(m.status!=="pendente") continue; const x=o[m.amostraId]=o[m.amostraId]||{in:0,out:0}; if(m.tipo==="entrada") x.in+=Number(m.qtd)||0; else x.out+=Number(m.qtd)||0; } return o; }
+/* volumes do cadastro inicial ainda aguardando confirmação (permitem fracionar antes da confirmação) */
+function pendCad(id){ return S.movs.filter(m=>m.amostraId===id&&m.status==="pendente"&&m.tipo==="entrada"&&m.motivo==="Cadastro inicial").reduce((s,m)=>s+(Number(m.qtd)||0),0); }
+const dispFrac=r=>(r.disp||0)+pendCad(r.id);
 function reservas(amostraId){ const r={}; for(const m of S.movs){ if(m.status!=="pendente"||m.amostraId!==amostraId||m.tipo==="entrada") continue; const sel=(m.plano&&m.plano.sel)||{}; for(const i in sel) r[i]=(r[i]||0)+(Number(sel[i])||0); } return r; }
 const podeConfirmar=m=>m&&m.status==="pendente"&&FULL()&&!S.readonly&&(m.por!==S.myId||S.isOwner);
 const meusPend=()=>S.movs.filter(m=>m.status==="pendente"&&m.por===S.myId);
@@ -1242,6 +1245,7 @@ async function aplicarMov(m,zerou){
 async function confirmarMov(id){
   const m=S.movs.find(x=>x.id===id); if(!podeConfirmar(m)){ toast("Você não pode confirmar este lançamento."); return; }
   const r=rows().find(x=>x.id===m.amostraId);
+  if(m.tipo!=="entrada"&&r&&Number(m.qtd)>r.saldo+1e-9&&pendCad(r.id)>0){ toast("Confirme primeiro o cadastro deste lote (Entrada · Cadastro inicial). Depois confirme este lançamento."); return; }
   if(m.tipo!=="entrada"&&r&&Number(m.qtd)>r.saldo+1e-9){ toast(`Saldo insuficiente: o lote tem ${nf(r.saldo)} confirmada(s). Recuse ou peça um ajuste.`); return; }
   const zerou=m.tipo==="descarte"&&r&&Number(m.qtd)>=r.saldo-1e-9;
   const patch={status:"confirmada",confirmadoPor:S.myId||"",confirmadoNome:S.myName||"",confirmadoEm:new Date().toISOString()};
@@ -1254,7 +1258,10 @@ function recusarMov(id){
     `<button type="button" class="btn" data-close>Voltar</button><button type="submit" class="btn danger">Recusar</button>`);
   md.form.onsubmit=async e=>{ e.preventDefault(); const mot=md.ov.querySelector("#rj_mot").value.trim(); if(!mot){ md.ov.querySelector("#rj_err").textContent="Escreva o motivo da recusa."; return; } md.close();
     const patch={status:"recusada",recusadoPor:S.myId||"",recusadoNome:S.myName||"",recusadoEm:new Date().toISOString(),recusaMotivo:mot};
-    await guard(async()=>{ if(db) await db.collection("movs").doc(id).update(patch); else { Object.assign(m,patch); refresh(); } },"Lançamento recusado"); };
+    const junto=m.motivo==="Cadastro inicial"?S.movs.filter(x=>x.id!==m.id&&x.amostraId===m.amostraId&&x.status==="pendente"&&(x.motivo==="Fracionamento"||x.motivo==="Retorno do fracionamento")):[];
+    await guard(async()=>{ if(db) await db.collection("movs").doc(id).update(patch); else { Object.assign(m,patch); }
+      for(const x of junto){ const p2={...patch,recusaMotivo:"Cadastro do lote recusado: "+mot}; if(db) await db.collection("movs").doc(x.id).update(p2); else Object.assign(x,p2); }
+      if(!db) refresh(); },junto.length?`Lançamento recusado (e ${junto.length} do fracionamento)`:"Lançamento recusado"); };
 }
 function cancelarMov(id){ const m=S.movs.find(x=>x.id===id); if(!m||m.status!=="pendente"||(m.por!==S.myId&&!FULL())) return;
   confirmar("Cancelar lançamento","O lançamento ainda não confirmado será apagado, junto com as fotos dele.","Cancelar lançamento",()=>guard(()=>store.deleteMov(id),"Lançamento cancelado")); }
@@ -1428,7 +1435,7 @@ function cardAmostra(r,ro){
     <div class="macts">
       ${!ro&&r.st==="vencida"&&r.saldo>0?`<button class="btn sm danger" data-act="descartar" data-id="${r.id}">Descartar</button>`:""}
       ${!ro&&r.saldo>0&&!r.descartada&&r.st!=="vencida"?`<button class="btn sm primary" data-act="retirar" data-id="${r.id}">Retirar</button>`:""}
-      ${!ro&&r.disp>0&&!r.descartada&&r.st!=="vencida"?`<button class="btn sm" data-act="frac" data-id="${r.id}">Fracionar</button>`:""}
+      ${!ro&&dispFrac(r)>0&&!r.descartada&&r.st!=="vencida"?`<button class="btn sm" data-act="frac" data-id="${r.id}">Fracionar</button>`:""}
       ${!ro&&!r.descartada?`<button class="btn sm" data-act="entrada" data-id="${r.id}">+ Entrada</button>`:""}
       ${FULL()&&!ro&&!r.descartada&&idsOf(r).conf?`<button class="btn sm" data-act="ajustar" data-id="${r.id}" style="color:var(--warn);border-color:var(--warn)">Conferir</button>`:""}
       <button class="btn sm" data-act="hist" data-id="${r.id}">Detalhes</button>
@@ -1568,7 +1575,7 @@ function dataEstoque(){
     <td class="nowrap">${!ro&&!r.descartada?`<button type="button" class="linkbtn" data-act="local" data-id="${r.id}" title="Mudar local de armazenamento">${esc(r.local||"definir local")} <span aria-hidden="true">✎</span></button>`:esc(r.local||"—")}</td><td class="c-opt2"><div class="mono">${fmtD(r.atual)}</div><div class="sub">${esc(r.respUlt)}</div></td>
     <td><div class="rowacts">
       ${!ro&&r.saldo>0&&!r.descartada?`<button class="btn sm" data-act="retirar" data-id="${r.id}" title="Registrar retirada">Retirar</button>`:""}
-      ${!ro&&r.disp>0&&!r.descartada&&r.st!=="vencida"?`<button class="btn sm" data-act="frac" data-id="${r.id}" title="Abrir um volume para o laboratório e devolver o restante em frascos">Fracionar</button>`:""}
+      ${!ro&&dispFrac(r)>0&&!r.descartada&&r.st!=="vencida"?`<button class="btn sm" data-act="frac" data-id="${r.id}" title="Abrir um volume para o laboratório e devolver o restante em frascos">Fracionar</button>`:""}
       ${!ro&&!r.descartada?`<button class="btn sm" data-act="entrada" data-id="${r.id}" title="Adicionar unidades">+ Entrada</button>`:""}
       ${FULL()&&!ro&&!r.descartada&&idsOf(r).conf?`<button class="btn sm" data-act="ajustar" data-id="${r.id}" title="IDs não batem com o saldo" style="color:var(--warn);border-color:var(--warn)">Conferir</button>`:""}
       <button class="btn sm" data-act="hist" data-id="${r.id}" title="Histórico e edição">Detalhes</button>
@@ -2189,10 +2196,11 @@ function formMov(id, tipo, clienteId, opt){
 /* Fracionamento: um volume (ex.: saco valvulado) é aberto para o laboratório interno; o restante volta em frascos */
 function formFrac(id,pre){
   if(S.readonly) return; const R=rows(); const r=R.find(x=>x.id===id);
-  if(!r||r.disp<=0||r.descartada){ toast("Este lote não tem saldo disponível para fracionar."); return; }
+  const DF=r?dispFrac(r):0; const preCad=r&&pendCad(r.id)>0;
+  if(!r||DF<=0||r.descartada){ toast("Este lote não tem saldo disponível para fracionar."); return; }
   const io=idsOf(r), RES=reservas(r.id); const unOf=i=>(io.q&&io.q[i])||1; const avail=i=>Math.max(0,unOf(i)-(RES[i]||0)); const kgU=i=>(Number(io.kg[i])||0)/unOf(i);
   const livres=io.ids.filter(i=>avail(i)>0); const embF=EMB().find(x=>/frasco/i.test(x))||"";
-  const body=`<div class="ref full"><div><div class="prod">${esc(r.produto)}</div><div class="sub">Lote <span class="lote">${esc(r.lote)}</span> · ${esc(r.local||"sem local")}</div></div><div>${pill(r.st)} <b style="font-family:var(--mono)">${nf(r.disp)}</b> <span class="sub">${esc(r.unidade||"un")} disponível</span></div></div>
+  const body=`${preCad?`<div class="banner full" style="margin:0">O cadastro deste lote ainda está <b>aguardando confirmação</b>. O fracionamento pode ser registrado agora e vai para confirmação junto: quem confirma deve aprovar primeiro o cadastro e depois o fracionamento.</div>`:""}<div class="ref full"><div><div class="prod">${esc(r.produto)}</div><div class="sub">Lote <span class="lote">${esc(r.lote)}</span> · ${esc(r.local||"sem local")}</div></div><div>${pill(r.st)} <b style="font-family:var(--mono)">${nf(DF)}</b> <span class="sub">${esc(r.unidade||"un")} disponível</span></div></div>
    <p class="sub full" style="margin:0">O volume aberto sai do estoque para análise no laboratório interno. O que sobrar volta ao estoque em frascos, cada um com o tipo de embalagem. O app registra uma saída e uma entrada ligadas entre si.</p>
    <div class="field full"><label>1 · Volume aberto para análise *</label>
      ${livres.length?`<div class="chips" id="fr_chips" style="margin-bottom:6px"><span class="sub" style="width:100%">Toque no ID que foi aberto</span>${livres.map(i=>`<button type="button" class="chip frc" data-id="${esc(i)}" style="padding:3px 10px;cursor:pointer;font-family:var(--mono);border:1px solid var(--line)">${esc(idLabel(i,io.q,io.kg,io.emb))}</button>`).join("")}</div><div id="fr_selbox" style="display:flex;flex-direction:column;gap:6px"></div>`:`<span class="sub">Este lote não tem IDs registrados. Informe só a quantidade e o peso.</span>`}</div>
@@ -2237,7 +2245,7 @@ function formFrac(id,pre){
     const qtd=Number(q("#fr_qtd").value); const resp=q("#fr_resp").value, data=q("#fr_data").value, depois=q("#fr_depois").checked;
     if(livres.length&&!selUn()){ err.textContent="Toque no ID do volume que foi aberto."; return; }
     if(!(qtd>0)){ err.textContent="Informe quantos volumes foram abertos."; return; }
-    if(qtd>r.disp+1e-9){ err.textContent=`A quantidade passa do disponível (${nf(r.disp)}).`; return; }
+    if(qtd>DF+1e-9){ err.textContent=`A quantidade passa do disponível (${nf(DF)}).`; return; }
     const kt=q("#fr_kg").value.trim(), kv=kt?parseKg(kt):null; if(kt&&kv==null){ err.textContent="O peso aberto não é um número válido. Use, por exemplo, 25,000."; return; }
     let RW=[]; if(!depois){ const v=RE.validate(); if(v.err){ err.textContent=v.err; return; } RW=v.rows; if(!RW.length){ err.textContent="Inclua os frascos que voltam ao estoque, ou marque “Registrar os frascos depois”."; return; } }
     if(!resp){ err.textContent="Selecione o responsável."; return; } if(!data){ err.textContent="Informe a data."; return; }
@@ -2438,7 +2446,7 @@ function historico(id){
    ${M.map(m=>`<tr><td class="mono">${fmtD(m.data)}</td><td class="mv-${m.tipo}"><b>${MV_LABEL[m.tipo]||esc(m.tipo)}</b></td><td class="num">${Number(m.qtd)===0?"":((m.tipo==="entrada"||m.tipo==="reclass_in"||(m.tipo==="ajuste"&&m.qtd>0))?"+":"−")}${nf(Math.abs(m.qtd))}</td><td>${esc(m.motivo)}</td><td>${esc(m.destino)}</td><td>${esc(m.responsavel)}</td><td class="sub">${esc(m.obs||"")}${m.ids?` · ID ${esc(m.ids)}`:""}</td></tr>`).join("")||`<tr><td colspan="7" class="muted">Sem movimentações.</td></tr>`}
    </tbody></table></div>`;
   const ro=S.readonly;
-  const m=modal("Detalhes da amostra",body,`${ro||!FULL()?"":`<button type="button" class="btn" id="h_ed" style="margin-right:auto">Editar cadastro</button>`}${!ro&&FULL()&&r.saldo>0&&!r.descartada?`<button type="button" class="btn" id="h_rc">Reclassificar</button>`:""}${!ro&&FULL()&&!r.descartada?`<button type="button" class="btn" id="h_aj">Ajustar volumes e saldo</button>`:""}${!ro&&!r.descartada?`<button type="button" class="btn" id="h_lc">Mudar local</button>`:""}${io.ids.length?`<button type="button" class="btn" id="h_etq">🏷 Etiquetas</button>`:""}${!ro&&r.disp>0&&!r.descartada?`<button type="button" class="btn" id="h_fr">Fracionar</button>`:""}${!ro&&r.saldo>0&&!r.descartada?`<button type="button" class="btn" id="h_rt">Retirar</button>`:""}<button type="button" class="btn primary" data-close>Fechar</button>`,true);
+  const m=modal("Detalhes da amostra",body,`${ro||!FULL()?"":`<button type="button" class="btn" id="h_ed" style="margin-right:auto">Editar cadastro</button>`}${!ro&&FULL()&&r.saldo>0&&!r.descartada?`<button type="button" class="btn" id="h_rc">Reclassificar</button>`:""}${!ro&&FULL()&&!r.descartada?`<button type="button" class="btn" id="h_aj">Ajustar volumes e saldo</button>`:""}${!ro&&!r.descartada?`<button type="button" class="btn" id="h_lc">Mudar local</button>`:""}${io.ids.length?`<button type="button" class="btn" id="h_etq">🏷 Etiquetas</button>`:""}${!ro&&dispFrac(r)>0&&!r.descartada?`<button type="button" class="btn" id="h_fr">Fracionar</button>`:""}${!ro&&r.saldo>0&&!r.descartada?`<button type="button" class="btn" id="h_rt">Retirar</button>`:""}<button type="button" class="btn primary" data-close>Fechar</button>`,true);
   const fr=m.ov.querySelector("#h_fr"); if(fr) fr.onclick=()=>{ m.close(); formFrac(id); };
   const et=m.ov.querySelector("#h_etq"); if(et) et.onclick=()=>{ m.close(); formEtiquetas(id); };
   const hf=m.ov.querySelector("#h_fab"); if(hf) hf.onclick=()=>{ m.close(); formDatasEnvase(id); };
@@ -2820,7 +2828,7 @@ function qrAbrir(aid,key){
   const opc=ok?[...CATS_SAIDA.map(c=>[c,CAT_LABEL[c],CAT_COLOR[c]]),["Descarte",CAT_LABEL["Descarte"],CAT_COLOR["Descarte"]]]:[];
   const grade=ok?`<div class="full"><div class="sub" style="margin-bottom:8px">O que vai ser feito com esta amostra?</div>${venc?`<div class="sub" style="color:var(--bad);margin-bottom:8px">Amostra vencida: o normal é o descarte.</div>`:""}
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px">${opc.map(([c,l,cor])=>`<button type="button" class="btn qrop" data-c="${esc(c)}" style="justify-content:flex-start;text-align:left;border-left:5px solid ${cor};min-height:48px${venc&&c==="Descarte"?";font-weight:800":""}">${esc(l)}</button>`).join("")}
-    ${r.disp>0&&!venc?`<button type="button" class="btn qrop" data-c="__frac" style="justify-content:flex-start;text-align:left;border-left:5px solid #8a6a00;min-height:48px">🧪 Fracionar (abrir para o laboratório)</button>`:""}</div>
+    ${dispFrac(r)>0&&!venc?`<button type="button" class="btn qrop" data-c="__frac" style="justify-content:flex-start;text-align:left;border-left:5px solid #8a6a00;min-height:48px">🧪 Fracionar (abrir para o laboratório)</button>`:""}</div>
     <div class="sub" style="margin-top:8px">O lançamento já vem com o lote e o ID ${esc(baseId(key,e))}. ${precisaConfirmar("saida")?"Ele segue para a confirmação de quem tem acesso total.":""}</div></div>`:"";
   const aviso=resv?`<div class="full fropen">⏳ Este ID já está numa retirada <b>aguardando confirmação</b>. Espere a confirmação ou peça a quem tem acesso total para conferir no Painel.</div>`:"";
   const m=modal("Amostra lida pelo QR code",body+aviso+grade,`<button type="button" class="btn" id="qr_det">Detalhes do lote</button><button type="button" class="btn" id="qr_etq">🏷 Reimprimir etiqueta</button><button type="button" class="btn" data-close>Fechar</button>`,true);
