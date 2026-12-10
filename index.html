@@ -278,6 +278,8 @@ td>.rowacts{min-width:172px}
 .prevrel{max-height:68vh;overflow:auto;background:var(--surface2);border-radius:10px;padding:10px}.pvpage{display:block;width:100%;height:auto;margin:0 auto 12px;box-shadow:0 2px 10px rgba(0,0,0,.18);background:#fff}
 #pv_tabs .chip{border:1px solid var(--line2);padding:6px 12px;cursor:pointer;font:inherit;font-size:13px;font-weight:600}#pv_tabs .chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 .pvtab td,.pvtab th{white-space:nowrap;font-size:12.5px}
+.appver{font-size:11.5px;color:var(--muted);order:99;margin-top:4px}
+.dhora{display:flex;gap:6px}.dhora input[type=date]{flex:1;min-width:0}.dhora .mvhora{flex:0 0 112px;width:112px}
 .elrow{padding:10px 12px;border-top:1px solid var(--line)}.elrow:first-child{border-top:0}
 .elhead{display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:13.5px}
 .elids{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0 28px}
@@ -846,6 +848,7 @@ td>.rowacts{min-width:172px}
     <div class="rail-user">
       <div><span class="acc-chip" id="accChip" hidden></span></div>
       <button type="button" class="btn" id="btnSair" hidden>Sair</button>
+      <div class="appver" id="appVer"></div>
       <div class="field"><label for="skinSel">Tema</label><select id="skinSel"><option value="ouro">Dourado</option><option value="meripobo">Meri Pobo</option><option value="meripobo-claro">Meri Pobo claro</option><option value="acerola">Acerola</option><option value="maracuja">Maracujá (claro)</option><option value="rosa">Rosa (claro)</option><option value="laranja">Laranja</option><option value="roxo">Roxo escuro</option><option value="claro">Claro</option><option value="oceano">Oceano</option><option value="floresta">Floresta</option><option value="grafite">Grafite</option></select></div>
     </div>
   </aside>
@@ -900,6 +903,7 @@ const S = { role:"total", isOwner:false, myId:null, canW:null, acessos:{}, pesso
   fm:{ q:"", tipo:"", resp:"", de:"", ate:"", sit:"", dest:"" },
   fe:{ cat:"", q:"", foto:"", de:"", ate:"" } };
 let db=null, me=null, pendingRefresh=false;
+const APP_VERSAO="10/12/2026 19:40";
 const FULL=()=>S.role==="total";
 const ROLE_LABEL={total:"Acesso total",operador:"Inclusão e saída",leitura:"Visualização",bloqueado:"Sem acesso",pendente:"Aguardando liberação"};
 function computeRole(){
@@ -1103,6 +1107,11 @@ function aplicarPlano(io,m){
       changed=true; } }
   return changed?st:null;
 }
+const horaAgora=()=>{ const d=new Date(); return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); };
+let MV_HORA=null; const setHora=v=>{ MV_HORA={v:v||"",t:Date.now()}; };
+const fmtDM=m=>fmtD(m.data)+(m.hora?" "+m.hora:"");
+const lancInfo=m=>{ const f=x=>x?new Date(x).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}):""; return [m.criadoEm?`Lançado${m.porNome?" por "+m.porNome:""} em ${f(m.criadoEm)}`:"",m.confirmadoEm?`Confirmado${m.confirmadoNome?" por "+m.confirmadoNome:""} em ${f(m.confirmadoEm)}`:"",m.recusadoEm?`Recusado${m.recusadoNome?" por "+m.recusadoNome:""} em ${f(m.recusadoEm)}`:""].filter(Boolean).join(" · "); };
+const campoHora=(id,data)=>`<input id="${id}" class="mvhora" type="time" value="${horaAgora()}" aria-label="Hora da movimentação" title="Hora da movimentação (deixe em branco se não souber)">`;
 const patchIds=(st,conf,data)=>({ids:st.ids,idsQ:st.q,idsKg:st.kg,idsEmb:st.emb,...(st.fab?{idsFab:Object.fromEntries(Object.entries(st.fab).filter(([k])=>st.ids.includes(k)))}:{}),idsConf:conf||"",atualizadoEm:data||hoje()});
 /* fracionamentos (saco aberto no laboratório) cujos frascos ainda não voltaram */
 function fracAbertos(aid){ return S.movs.filter(m=>(!aid||m.amostraId===aid)&&m.fracId&&m.tipo!=="entrada"&&m.status!=="recusada"&&!m.fracFechado&&!S.movs.some(e=>e.tipo==="entrada"&&e.fracId===m.fracId&&e.status!=="recusada")).sort((a,b)=>String(b.data).localeCompare(String(a.data))); }
@@ -1182,6 +1191,7 @@ const store = {
     else { S.movs=S.movs.filter(m=>m.amostraId!==id); S.amostras=S.amostras.filter(a=>a.id!==id); refresh(); }
   },
   async addMov(m, quiet){
+    if(m.hora===undefined){ m={...m,hora:MV_HORA&&Date.now()-MV_HORA.t<20000?MV_HORA.v:(m.data===hoje()?horaAgora():"")}; }
     const id=uid(); const doc={...m, criadoEm:new Date().toISOString(), por:S.myId||"", porNome:S.myName||"", status:m.status||(precisaConfirmar(m.tipo)?"pendente":"confirmada")};
     if(db){ await db.collection("movs").doc(id).set(doc); }
     else { S.movs.push({id,...doc}); if(!quiet) refresh(); else refresh(); }
@@ -1232,6 +1242,7 @@ document.getElementById("ibSkin").addEventListener("click",()=>document.getEleme
 document.getElementById("ibBell").addEventListener("click",()=>{ setTab("vencidas"); window.scrollTo(0,0); });
 document.getElementById("ibWa").addEventListener("click",()=>formWA());
 document.getElementById("ibQr").addEventListener("click",()=>lerQR());
+{ const v=document.getElementById("appVer"); if(v) v.textContent="Versão "+APP_VERSAO; }
 document.getElementById("btnQr").addEventListener("click",()=>lerQR());
 document.getElementById("ibExport").addEventListener("click",()=>exportMenu());
 document.getElementById("ibSair").addEventListener("click",()=>sairApp());
@@ -1285,7 +1296,7 @@ function mudarLocal(ids){
       :`<div class="field full"><label for="ml_de">Lotes que estão em</label><select id="ml_de">${locs.map(l=>`<option${l===de0?" selected":""}>${esc(l)}</option>`).join("")}<option value="">(sem local definido)</option></select></div>
         <div class="full"><div class="lchkbox" id="ml_list">${chk(de0)}</div></div>`}
     <div class="field full"><label for="ml_para">Novo local *</label><input id="ml_para" list="ml_dl" placeholder="Escolha ou digite um local novo" autocomplete="off"><datalist id="ml_dl">${locs.map(l=>`<option value="${esc(l)}">`).join("")}</datalist></div>
-    <div class="field"><label for="ml_data">Data *</label><input id="ml_data" type="date" value="${hoje()}"></div>
+    <div class="field"><label for="ml_data">Data * · Hora</label><div class="dhora"><input id="ml_data" type="date" value="${hoje()}">${campoHora("ml_hora")}</div></div>
     <div class="field"><label for="ml_resp">Responsável *</label><select id="ml_resp">${opts(S.cfg.analistas,lastResp(),"Selecione")}</select></div>
     <div class="field full"><label for="ml_obs">Motivo / observação</label><input id="ml_obs" placeholder="ex.: manutenção do container, reorganização da câmara"></div>
     <div class="formerr full" id="ml_err"></div>`;
@@ -1294,7 +1305,7 @@ function mudarLocal(ids){
   const deSel=q("#ml_de"); if(deSel) deSel.onchange=()=>{ q("#ml_list").innerHTML=chk(deSel.value); };
   m.ov.addEventListener("change",e=>{ if(e.target.id==="ml_all") m.ov.querySelectorAll(".ml_it").forEach(c=>c.checked=e.target.checked); });
   m.form.onsubmit=async e=>{ e.preventDefault(); const err=q("#ml_err");
-    const para=q("#ml_para").value.trim(), data=q("#ml_data").value, resp=q("#ml_resp").value, obs=q("#ml_obs").value.trim();
+    setHora(q("#ml_hora").value); const para=q("#ml_para").value.trim(), data=q("#ml_data").value, resp=q("#ml_resp").value, obs=q("#ml_obs").value.trim();
     const alvo=single?[r0.id]:[...m.ov.querySelectorAll(".ml_it:checked")].map(c=>c.value);
     if(!alvo.length){ err.textContent="Marque pelo menos um lote."; return; }
     if(!para){ err.textContent="Informe o novo local."; return; }
@@ -1346,7 +1357,7 @@ async function confirmarMov(id){
 }
 function recusarMov(id){
   const m=S.movs.find(x=>x.id===id); if(!podeConfirmar(m)) return;
-  const md=modal("Recusar lançamento",`<div class="ref full"><div><div class="prod">${esc(MV_LABEL[m.tipo])} · ${esc(m.produto)}</div><div class="sub">Lote ${esc(m.lote)} · ${nf(m.qtd)} un · ${fmtD(m.data)} · lançado por ${esc(quemLancou(m))}</div></div></div>
+  const md=modal("Recusar lançamento",`<div class="ref full"><div><div class="prod">${esc(MV_LABEL[m.tipo])} · ${esc(m.produto)}</div><div class="sub">Lote ${esc(m.lote)} · ${nf(m.qtd)} un · ${fmtDM(m)} · lançado por ${esc(quemLancou(m))}</div></div></div>
     <div class="field full"><label for="rj_mot">Motivo da recusa *</label><input id="rj_mot" placeholder="ex.: quantidade errada, ID não confere, falta foto"></div><p class="sub full" style="margin:0">O lançamento não altera o saldo. Quem lançou vê o motivo e pode registrar de novo.</p><div class="formerr full" id="rj_err"></div>`,
     `<button type="button" class="btn" data-close>Voltar</button><button type="submit" class="btn danger">Recusar</button>`);
   md.form.onsubmit=async e=>{ e.preventDefault(); const mot=md.ov.querySelector("#rj_mot").value.trim(); if(!mot){ md.ov.querySelector("#rj_err").textContent="Escreva o motivo da recusa."; return; } md.close();
@@ -1359,17 +1370,23 @@ function recusarMov(id){
 function cancelarMov(id){ const m=S.movs.find(x=>x.id===id); if(!m||m.status!=="pendente"||(m.por!==S.myId&&!FULL())) return;
   confirmar("Cancelar lançamento","O lançamento ainda não confirmado será apagado, junto com as fotos dele.","Cancelar lançamento",()=>guard(()=>store.deleteMov(id),"Lançamento cancelado")); }
 function movDetalhe(id){ const m=S.movs.find(x=>x.id===id); if(!m) return; if(m.tipo==="saida"||m.tipo==="descarte") return evidDetalhe(id);
-  const md=modal("Lançamento de entrada",`<div class="ref full"><div>${stBadge(m)}<div class="prod" style="margin-top:6px">${esc(m.produto)}</div><div class="sub">Lote ${esc(m.lote)} · ${nf(m.qtd)} un · ${fmtD(m.data)}${m.ids?" · ID "+esc(m.ids):""}${m.kg?" · "+fkg(m.kg)+" kg":""}</div><div class="sub">${esc(m.motivo||"")}${m.responsavel?" · "+esc(m.responsavel):""} · lançado por ${esc(quemLancou(m))}</div>${m.obs?`<div class="sub" style="font-style:italic">${esc(m.obs)}</div>`:""}</div></div>`,
+  const md=modal("Lançamento de entrada",`<div class="ref full"><div>${stBadge(m)}<div class="prod" style="margin-top:6px">${esc(m.produto)}</div><div class="sub">Lote ${esc(m.lote)} · ${nf(m.qtd)} un · ${fmtDM(m)}${m.ids?" · ID "+esc(m.ids):""}${m.kg?" · "+fkg(m.kg)+" kg":""}</div><div class="sub">${esc(m.motivo||"")}${m.responsavel?" · "+esc(m.responsavel):""} · lançado por ${esc(quemLancou(m))}</div>${m.obs?`<div class="sub" style="font-style:italic">${esc(m.obs)}</div>`:""}</div></div>`,
     `<button type="button" class="btn" data-close>Fechar</button>${podeConfirmar(m)?`<button type="button" class="btn danger" id="md_rj">Recusar</button><button type="button" class="btn primary" id="md_ok">Confirmar</button>`:""}`);
   const ok=md.ov.querySelector("#md_ok"); if(ok){ ok.onclick=()=>{ md.close(); confirmarMov(id); }; md.ov.querySelector("#md_rj").onclick=()=>{ md.close(); recusarMov(id); }; } }
 /* linha de situação + botões, usada nos cartões */
 function confLinha(m){ if(!m.status||m.status==="confirmada"){ return m.confirmadoNome||m.confirmadoPor?`<div class="mmeta">✓ Confirmada por ${esc(m.confirmadoNome||m.confirmadoPor)}${m.por?` · lançada por ${esc(quemLancou(m))}`:""}</div>`:""; }
   if(m.status==="recusada") return `<div class="mmeta" style="color:var(--bad)">Recusada por ${esc(m.recusadoNome||m.recusadoPor||"")}: ${esc(m.recusaMotivo||"")}</div>`;
   return `<div class="mmeta" style="color:var(--warn)">Lançada por ${esc(quemLancou(m))} · aguardando confirmação</div><div class="macts">${podeConfirmar(m)?`<button class="btn sm primary" data-act="confmov" data-id="${m.id}">Confirmar</button><button class="btn sm danger" data-act="recmov" data-id="${m.id}">Recusar</button>`:""}${m.por===S.myId&&!podeConfirmar(m)?`<button class="btn sm" data-act="canmov" data-id="${m.id}">Cancelar lançamento</button>`:""}</div>`; }
+/* lembrete mensal de backup (só a proprietária) */
+function painelBackup(){
+  if(!S.isOwner||S.mode!=="db") return ""; const u=S.cfg.ultimoBackup||""; const d=u?diasDesde(u):null;
+  if(d!==null&&d<30) return "";
+  return `<div class="panel" style="border-color:var(--warn)"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between"><div><h2 style="margin:0 0 4px">💾 Hora do backup mensal</h2><div class="sub">${u?`Último backup em <b>${fmtD(u)}</b>, há ${d} dias.`:"Ainda não há registro de backup feito pelo app."} Baixe a cópia de segurança e guarde numa pasta da empresa (rede ou nuvem).</div></div><button type="button" class="btn primary" data-act="backup">Baixar backup agora</button></div></div>`;
+}
 function painelConf(){
   const L=paraConfirmar(), mine=meusPend().filter(m=>!podeConfirmar(m)), rec=S.movs.filter(m=>m.status==="recusada"&&m.por===S.myId&&!m.recusaVista);
   let h="";
-  if(L.length) h+=`<div class="panel" style="border-color:var(--warn)"><h2>⏳ Aguardando sua confirmação <small>${L.length} lançamento${L.length===1?"":"s"}</small></h2><div class="mlist cards2">${L.slice(0,6).map(m=>`<div class="mcard" style="--c:var(--warn)"><div class="mrow"><div><div class="mtitle">${esc(MV_LABEL[m.tipo])} · ${esc(m.produto)}</div><div class="mmeta">Lote <span class="mono">${esc(m.lote)}</span>${m.ids?" · ID "+esc(m.ids):""} · ${fmtD(m.data)}</div><div class="mmeta">${m.tipo!=="entrada"?esc(CAT_LABEL[catOf(m)]||"")+" · ":""}${m.fotos?`📷 ${m.fotos}`:"sem fotos"}</div></div><div class="mbig">${m.tipo==="entrada"?"+":"−"}${nf(m.qtd)}</div></div>${confLinha(m)}<button class="btn sm" data-act="movdet" data-id="${m.id}">Ver detalhes e fotos</button></div>`).join("")}</div>${L.length>6?`<button class="btn" data-act="verpend">Ver todos (${L.length})</button>`:""}</div>`;
+  if(L.length) h+=`<div class="panel" style="border-color:var(--warn)"><h2>⏳ Aguardando sua confirmação <small>${L.length} lançamento${L.length===1?"":"s"}</small></h2><div class="mlist cards2">${L.slice(0,6).map(m=>`<div class="mcard" style="--c:var(--warn)"><div class="mrow"><div><div class="mtitle">${esc(MV_LABEL[m.tipo])} · ${esc(m.produto)}</div><div class="mmeta">Lote <span class="mono">${esc(m.lote)}</span>${m.ids?" · ID "+esc(m.ids):""} · ${fmtDM(m)}</div><div class="mmeta">${m.tipo!=="entrada"?esc(CAT_LABEL[catOf(m)]||"")+" · ":""}${m.fotos?`📷 ${m.fotos}`:"sem fotos"}</div></div><div class="mbig">${m.tipo==="entrada"?"+":"−"}${nf(m.qtd)}</div></div>${confLinha(m)}<button class="btn sm" data-act="movdet" data-id="${m.id}">Ver detalhes e fotos</button></div>`).join("")}</div>${L.length>6?`<button class="btn" data-act="verpend">Ver todos (${L.length})</button>`:""}</div>`;
   if(mine.length) h+=`<div class="banner">Você tem ${mine.length} lançamento${mine.length===1?"":"s"} aguardando confirmação. O saldo muda depois que alguém com acesso total confirmar. <button class="btn sm" data-act="verpend" style="margin-left:8px">Ver</button></div>`;
   if(rec.length) h+=`<div class="banner err">${rec.length} lançamento${rec.length===1?" seu foi recusado":"s seus foram recusados"}. <button class="btn sm" data-act="verrec" style="margin-left:8px">Ver motivo</button></div>`;
   return h;
@@ -1436,7 +1453,7 @@ function shellEvid(){ const f=S.fe;
 function evMovs(){ const f=S.fe, q=norm(f.q);
   return S.movs.filter(m=>m.tipo==="saida"||m.tipo==="descarte").map(m=>({...m,cat:catOf(m)}))
     .filter(m=>(!f.de||m.data>=f.de)&&(!f.ate||m.data<=f.ate)&&(!q||norm([m.produto,m.lote,m.ids,m.obs,m.cliente,m.destino,m.motivo,m.responsavel].join(" ")).includes(q)))
-    .sort((a,b)=>String(b.data).localeCompare(String(a.data))||String(b.criadoEm).localeCompare(String(a.criadoEm))); }
+    .sort((a,b)=>String(b.data).localeCompare(String(a.data))||String(b.hora||"").localeCompare(String(a.hora||""))||String(b.criadoEm).localeCompare(String(a.criadoEm))); }
 function dataEvid(){
   const all=evMovs(), f=S.fe;
   const byCat=Object.fromEntries(CATS.map(c=>[c,all.filter(m=>m.cat===c)]));
@@ -1456,7 +1473,7 @@ function dataEvid(){
     return `<div class="mcard" style="--c:${c}">
       <div class="mrow"><div><span class="catb" style="--c:${c}">${esc(CAT_LABEL[m.cat])}</span><div class="mtitle" style="margin-top:6px">${esc(m.produto)}</div><div class="mmeta">Lote <span class="mono">${esc(m.lote)}</span>${m.ids?" · ID "+esc(m.ids):""}</div></div>
         <div style="text-align:right"><div class="mbig">${nf(m.qtd)}</div><div class="mmeta">${m.kg?fkg(m.kg)+" kg":"un"}</div></div></div>
-      <div class="mmeta"><span class="mono">${fmtD(m.data)}</span>${m.responsavel?" · "+esc(m.responsavel):""}${d?" · → "+esc(d):""}</div>
+      <div class="mmeta"><span class="mono">${fmtDM(m)}</span>${m.responsavel?" · "+esc(m.responsavel):""}${d?" · → "+esc(d):""}</div>
       ${m.obs?`<div class="mmeta" style="font-style:italic">${esc(m.obs)}</div>`:""}
       ${stBadge(m)?`<div>${stBadge(m)}</div>`:""}
       <div class="mrow" style="align-items:center"><span class="fstat" style="color:${m.fotos?"var(--ok)":"var(--warn)"}">${m.fotos?`📷 ${m.fotos} foto${m.fotos===1?"":"s"}`:"Sem fotos"}</span>
@@ -1469,7 +1486,7 @@ async function evidDetalhe(id){
   const etapas=m.tipo==="descarte"?[["saida","Fotos do descarte"]]:[["saida","Fotos da saída"],["preparo","Fotos do preparo"]];
   const ro=S.readonly;
   const body=`<div class="ref full"><div><span class="catb" style="--c:${CAT_COLOR[m.cat]}">${esc(CAT_LABEL[m.cat])}</span><div class="prod" style="margin-top:6px">${esc(m.produto)}</div>
-     <div class="sub">Lote <span class="lote">${esc(m.lote)}</span> · ${fmtD(m.data)} · ${nf(m.qtd)} un${m.kg?" · "+fkg(m.kg)+" kg":""}${m.ids?" · ID "+esc(m.ids):""}</div>
+     <div class="sub">Lote <span class="lote">${esc(m.lote)}</span> · ${fmtDM(m)} · ${nf(m.qtd)} un${m.kg?" · "+fkg(m.kg)+" kg":""}${m.ids?" · ID "+esc(m.ids):""}</div>
      <div class="sub">${m.responsavel?esc(m.responsavel):""}${d?" · → "+esc(d):""}${m.motivo?" · "+esc(m.motivo):""}</div>${m.obs?`<div class="sub" style="font-style:italic">${esc(m.obs)}</div>`:""}</div></div>
    <div class="full" id="ev_gal"><p class="muted" style="margin:0">Carregando fotos…</p></div>
    ${ro?"":fotoBox(etapas,"Adicionar fotos")}<div class="formerr full" id="ev_err"></div>`;
@@ -1551,7 +1568,7 @@ function dataPainel(){
   const saidas=saidasAll();
   const hn=S.hist.reduce((s,x)=>s+(Number(x.qtd)||0),0);
   const hnote=hn?`<p class="sub" style="margin:0">Inclui ${nf(hn)} unidades retiradas antes do app (histórico mensal da planilha, só dos lotes válidos importados).</p>`:"";
-  return instalarCard() + painelConf() + painelWA() + mobQuick() + kpis(ativas.length,un,prods,av.length,vc.length,ativas.reduce((s,r)=>s+kgOf(r),0)) + `
+  return instalarCard() + painelBackup() + painelConf() + painelWA() + mobQuick() + kpis(ativas.length,un,prods,av.length,vc.length,ativas.reduce((s,r)=>s+kgOf(r),0)) + `
   <div class="grid2">
     <div class="panel">
       <h2>Retiradas por mês <small>unidades retiradas para análise e envios, últimos 12 meses</small></h2>
@@ -1696,7 +1713,7 @@ function filtraMovs(){
   const f=S.fm,q=norm(f.q);
   return S.movs.filter(m=>(!f.sit||(m.status||"confirmada")===f.sit)&&(!f.tipo||m.tipo===f.tipo)&&(!f.resp||m.responsavel===f.resp)&&(!f.dest||(f.dest==="__sem"?!destOf(m)&&(m.tipo==="saida"||m.tipo==="descarte"):destOf(m)===f.dest))&&(!f.de||m.data>=f.de)&&(!f.ate||m.data<=f.ate)
     &&(!q||norm([m.produto,m.lote,m.ids,m.motivo,m.obs,m.destino,m.cliente].join(" ")).includes(q)))
-    .sort((a,b)=>String(b.data).localeCompare(String(a.data))||String(b.criadoEm).localeCompare(String(a.criadoEm)));
+    .sort((a,b)=>String(b.data).localeCompare(String(a.data))||String(b.hora||"").localeCompare(String(a.hora||""))||String(b.criadoEm).localeCompare(String(a.criadoEm)));
 }
 function dataMovs(){
   const M=filtraMovs();
@@ -1709,14 +1726,14 @@ function dataMovs(){
     return resumo+`<div class="mlist">${M.slice(0,lim).map(m=>`<div class="mcard" style="--c:${MC[m.tipo]||"var(--accent)"}">
       <div class="mrow"><div><div class="mtitle">${esc(m.produto)}</div><div class="mmeta">Lote <span class="mono">${esc(m.lote)}</span>${m.ids?" · ID "+esc(m.ids):""}</div></div>
         <div style="text-align:right"><div class="mbig" style="color:${MC[m.tipo]||"inherit"}">${sinal(m)}${nf(Math.abs(m.qtd))}</div><div class="mmeta">${m.kg?fkg(m.kg)+" kg":""}</div></div></div>
-      <div class="mmeta"><b class="mv-${m.tipo}">${MV_LABEL[m.tipo]||esc(m.tipo)}</b>${m.tipo==="saida"||m.tipo==="descarte"?" · "+esc(catOf(m)):""} · <span class="mono">${fmtD(m.data)}</span>${m.responsavel?" · "+esc(m.responsavel):""}${m.fotos?` · 📷 ${m.fotos}`:""}</div>
+      <div class="mmeta"><b class="mv-${m.tipo}">${MV_LABEL[m.tipo]||esc(m.tipo)}</b>${m.tipo==="saida"||m.tipo==="descarte"?" · "+esc(catOf(m)):""} · <span class="mono">${fmtDM(m)}</span>${m.responsavel?" · "+esc(m.responsavel):""}${m.fotos?` · 📷 ${m.fotos}`:""}</div>
       ${m.motivo||m.cliente||m.destino?`<div class="mmeta">${[m.motivo,m.cliente||m.destino].filter(Boolean).map(esc).join(" → ")}</div>`:""}
       ${obsMov(m)?`<div class="mmeta obsc" style="font-style:italic" title="${esc(obsMov(m))}">${esc(obsMov(m))}</div>`:""}
       ${stBadge(m)?`<div>${stBadge(m)}</div>`:""}${confLinha(m)}
       ${(m.tipo==="saida"||m.tipo==="descarte")||(FULL()&&!S.readonly)?`<div class="macts">${m.tipo==="saida"||m.tipo==="descarte"?`<button class="btn sm" data-act="evid" data-id="${m.id}">Evidências${m.fotos?` (${m.fotos})`:""}</button>`:""}${!FULL()||S.readonly?"":`<button class="btn sm" data-act="delmov" data-id="${m.id}">Desfazer</button>`}</div>`:""}</div>`).join("")}</div>${M.length>lim?`<button class="btn" style="width:100%" data-act="mais" data-k="movs">Mostrar mais (${M.length-lim} restantes)</button>`:""}`; }
   return resumo+`
   <div class="tablebox"><table><thead><tr><th>Data</th><th>Tipo</th><th>Produto</th><th>Lote</th><th class="num">Qtd</th><th>Motivo</th><th>Destino</th><th>Responsável</th><th>Obs.</th><th></th></tr></thead><tbody>
-  ${M.slice(0,500).map(m=>`<tr class="row"><td class="mono">${fmtD(m.data)}</td><td class="nowrap mv-${m.tipo}"><b>${MV_LABEL[m.tipo]||esc(m.tipo)}</b>${m.status==="pendente"?`<div class="sub" style="color:var(--warn)">⏳ aguardando confirmação</div>`:m.status==="recusada"?`<div class="sub" style="color:var(--bad)" title="${esc(m.recusaMotivo||"")}">✕ recusada</div>`:""}</td>
+  ${M.slice(0,500).map(m=>`<tr class="row"><td class="mono" title="${esc(lancInfo(m))}">${fmtDM(m)}</td><td class="nowrap mv-${m.tipo}"><b>${MV_LABEL[m.tipo]||esc(m.tipo)}</b>${m.status==="pendente"?`<div class="sub" style="color:var(--warn)">⏳ aguardando confirmação</div>`:m.status==="recusada"?`<div class="sub" style="color:var(--bad)" title="${esc(m.recusaMotivo||"")}">✕ recusada</div>`:""}</td>
     <td class="prod">${esc(m.produto)}</td><td class="mono">${esc(m.lote)}${m.ids?`<div class="sub">ID ${esc(m.ids)}</div>`:""}${m.kg?`<div class="sub">${fkg(m.kg)} kg</div>`:""}</td>
     <td class="num">${Number(m.qtd)===0?"":(m.tipo==="entrada"||m.tipo==="reclass_in"||m.tipo==="ajuste"&&m.qtd>0?"+":"−")}${nf(Math.abs(m.qtd))}</td>
     <td>${esc(m.motivo||"")}</td><td>${esc(m.cliente||m.destino||"")}</td><td class="nowrap">${esc(m.responsavel||"")}</td><td class="sub"><div class="obsc" title="${esc(obsMov(m))}">${esc(obsMov(m))}</div></td>
@@ -1732,7 +1749,7 @@ function dataVencidas(){
   if(isMobile()) return `<div class="sub">${R.length} lote${R.length===1?"":"s"} vencido${R.length===1?"":"s"} aguardando descarte</div>
     ${R.length?`<div class="mlist">${R.map(r=>cardAmostra(r,S.readonly)).join("")}</div>`:`<div class="panel"><div class="empty"><strong>Nenhuma amostra vencida em estoque</strong></div></div>`}
     <h2 style="margin:8px 0 0;font-size:18px">Descartes recentes</h2>
-    ${desc.length?`<div class="mlist">${desc.map(m=>`<div class="mcard" style="--c:var(--bad)"><div class="mrow"><div><div class="mtitle">${esc(m.produto)}</div><div class="mmeta">Lote <span class="mono">${esc(m.lote)}</span> · <span class="mono">${fmtD(m.data)}</span></div><div class="mmeta">${esc(m.motivo||"")}${m.responsavel?" · "+esc(m.responsavel):""}</div></div><div class="mbig">${nf(m.qtd)}</div></div></div>`).join("")}</div>`:`<p class="muted" style="margin:0">Nenhum descarte registrado.</p>`}`;
+    ${desc.length?`<div class="mlist">${desc.map(m=>`<div class="mcard" style="--c:var(--bad)"><div class="mrow"><div><div class="mtitle">${esc(m.produto)}</div><div class="mmeta">Lote <span class="mono">${esc(m.lote)}</span> · <span class="mono">${fmtDM(m)}</span></div><div class="mmeta">${esc(m.motivo||"")}${m.responsavel?" · "+esc(m.responsavel):""}</div></div><div class="mbig">${nf(m.qtd)}</div></div></div>`).join("")}</div>`:`<p class="muted" style="margin:0">Nenhum descarte registrado.</p>`}`;
   return `<div class="panel"><h2>Vencidas aguardando descarte <small>${R.length} lote${R.length===1?"":"s"}</small></h2>
   ${R.length?`<div class="tablebox"><table><thead><tr><th>Produto</th><th>Lote</th><th>Validade</th><th class="num">Vencida há</th><th class="num">Saldo</th><th>Localização</th><th></th></tr></thead><tbody>
    ${R.map(r=>`<tr class="row"><td class="prod">${esc(r.produto)}</td><td class="mono">${esc(r.lote)}</td><td class="mono">${fmtD(r.validade)}</td><td class="num" style="color:var(--bad)">${-r.dias} d</td><td class="num">${nf(r.saldo)} ${esc(r.unidade||"")}</td><td>${esc(r.local||"—")}</td>
@@ -1741,7 +1758,7 @@ function dataVencidas(){
   </div>
   <div class="panel"><h2>Descartes recentes <small>últimos 30</small></h2>
   ${desc.length?`<div class="tablebox"><table><thead><tr><th>Data</th><th>Produto</th><th>Lote</th><th class="num">Qtd</th><th>Motivo</th><th>Responsável</th></tr></thead><tbody>
-   ${desc.map(m=>`<tr class="row"><td class="mono">${fmtD(m.data)}</td><td class="prod">${esc(m.produto)}</td><td class="mono">${esc(m.lote)}</td><td class="num">${nf(m.qtd)}</td><td>${esc(m.motivo)}</td><td>${esc(m.responsavel)}</td></tr>`).join("")}
+   ${desc.map(m=>`<tr class="row"><td class="mono">${fmtDM(m)}</td><td class="prod">${esc(m.produto)}</td><td class="mono">${esc(m.lote)}</td><td class="num">${nf(m.qtd)}</td><td>${esc(m.motivo)}</td><td>${esc(m.responsavel)}</td></tr>`).join("")}
    </tbody></table></div>`:`<p class="muted" style="margin:0">Nenhum descarte registrado.</p>`}</div>`;
 }
 
@@ -1882,6 +1899,7 @@ function dataCadastros(){
   const ro=S.readonly||!FULL();
   if(FULL()&&S.mode==="db") setTimeout(resolveAccNames,0);
   const aparencia=`<div class="panel"><h2>Aparência <small>vale só para este aparelho</small></h2>
+    <div class="sub" style="margin:0">Versão do app: <b>${APP_VERSAO}</b> · confira se é a mesma do último arquivo enviado ao GitHub</div>
     <div class="sub" style="margin:0">Tema</div>
     <div class="skins">${SKINS.map(k=>{ const [n,a,b,c]=SKIN_INFO[k]; const on=(LS.get("skin","ouro")===k); return `<button type="button" class="skinopt" data-act="skin" data-v="${k}" aria-pressed="${on}"><span class="sw" style="background:linear-gradient(135deg,${a} 0 52%,${b} 52% ${c?"76%":"100%"}${c?`,${c} 76%`:""})"></span><span>${n}</span></button>`; }).join("")}</div>
     <div class="toolbar"><div class="field" style="flex:0 1 320px"><label for="cenaSel">Animação da tela de entrada</label><select id="cenaSel">${[["colheita","Colheita Meri Pobo"],["fabrica","Fábrica de polpas"],["laboratorio","Laboratório de análises"],["alternar","Alternar a cada abertura"]].map(([v,l])=>`<option value="${v}"${LS.get("cena","colheita")===v?" selected":""}>${l}</option>`).join("")}</select></div></div></div>`;
@@ -1989,7 +2007,7 @@ $("#main").addEventListener("click", async e=>{
   else if(act==="cli") clienteDetalhe(id);
   else if(act==="enviarcli") formMov(null,"saida",id);
   else if(act==="delmov"){ const m=S.movs.find(x=>x.id===id); if(!m) return; const ini=m.tipo==="entrada"&&m.motivo==="Cadastro inicial";
-    const txt=`Apaga só este lançamento (${MV_LABEL[m.tipo]||m.tipo} de ${nf(Math.abs(m.qtd))} em ${fmtD(m.data)}, lote ${m.lote}); o cadastro do lote e os outros lançamentos continuam.`
+    const txt=`Apaga só este lançamento (${MV_LABEL[m.tipo]||m.tipo} de ${nf(Math.abs(m.qtd))} em ${fmtDM(m)}, lote ${m.lote}); o cadastro do lote e os outros lançamentos continuam.`
       +(ini?" Atenção: é o cadastro inicial do lote, então o saldo volta a zero e o lote aparece como esgotado.":"")
       +((m.tipo==="saida"||m.tipo==="descarte")&&ATIVA(m)?" O saldo volta, mas os IDs e o peso que saíram não voltam sozinhos: corrija em Ajustar volumes e saldo.":"")
       +(m.fotos?" As fotos de evidência dele também são apagadas.":"");
@@ -2148,7 +2166,7 @@ function formMov(id, tipo, clienteId, opt){
   const body=`${sel}
     ${tipo==="saida"?`<div class="field full"><label for="m_cat">Tipo de saída *</label><select id="m_cat"><option value="">Selecione</option>${CATS_SAIDA.map(c=>`<option${c===catIni?" selected":""}>${c}</option>`).join("")}</select></div>`:""}
     <div class="field"><label for="m_qtd">Quantidade *</label><input id="m_qtd" type="number" min="0" step="any" inputmode="decimal" required></div>
-    <div class="field"><label for="m_data">Data *</label><input id="m_data" type="date" value="${hoje()}" required></div>
+    <div class="field"><label for="m_data">Data * · Hora</label><div class="dhora"><input id="m_data" type="date" value="${hoje()}" required>${campoHora("m_hora")}</div></div>
     <div class="field"><label for="m_mot">Motivo</label><select id="m_mot">${opts(motivos.length?motivos:["Outro"],clienteId?(motivos.find(x=>(isLab(clienteId)?/externa/i:/cliente/i).test(x))||""):"")}</select></div>
     ${tipo==="saida"?`<div class="field"><label for="m_dest">Destino</label><select id="m_dest">${opts(S.cfg.destinos,clienteId?(S.cfg.destinos.find(x=>/extern/i.test(x))||""):"","—")}</select></div>
     <div class="field full" id="m_cliwrap"><label for="m_cli">Cliente / laboratório</label><select id="m_cli"><option value="">—</option>${S.clientes.slice().sort((a,b)=>a.nome.localeCompare(b.nome,"pt")).map(c=>`<option value="${c.id}"${c.id===clienteId?" selected":""}>${esc(c.nome)}${c.pais?" · "+esc(c.pais):""}</option>`).join("")}</select></div>`:`<div class="field"></div>`}
@@ -2254,7 +2272,7 @@ function formMov(id, tipo, clienteId, opt){
     e.preventDefault(); const err=q("#m_err"); if(!r){ err.textContent="Digite o lote e escolha a amostra."; q("#m_lotq").focus(); return; }
     if(opt.lock&&out){ const ks=Object.keys(selQ); if(ks.length!==1||ks[0]!==opt.preId){ err.textContent=`Este lançamento é só do ID lido pelo QR code (${baseId(opt.preId,idsOf(r).emb[opt.preId])}). Leia o QR code de novo se precisar.`; return; } }
     let RW=null; if(!out){ const v=RE.validate(); if(v.err){ err.textContent=v.err; return; } if(!v.rows.length){ err.textContent="Inclua pelo menos uma linha com o ID da amostra que entra."; return; } RW=v.rows; q("#m_qtd").value=RW.reduce((s,x)=>s+x.n,0); }
-    const qtd=Number(q("#m_qtd").value.replace(",",".")); const resp=q("#m_resp").value; const data=q("#m_data").value;
+    setHora(q("#m_hora").value); const qtd=Number(q("#m_qtd").value.replace(",",".")); const resp=q("#m_resp").value; const data=q("#m_data").value;
     if(!(qtd>0)){ err.textContent="Informe uma quantidade maior que zero."; return; }
     if(out&&qtd>r.disp+1e-9){ err.textContent=r.pendOut?`A quantidade passa do disponível (${nf(r.disp)}): ${nf(r.pendOut)} já está${r.pendOut===1?"":"o"} reservada${r.pendOut===1?"":"s"} em saídas aguardando confirmação.`:`A quantidade passa do saldo do lote (${nf(r.saldo)}).`; return; }
     if(!resp){ err.textContent="Selecione o responsável. Se o nome não está na lista, cadastre em Cadastros → Analistas."; return; }
@@ -2303,7 +2321,7 @@ function formFrac(id,pre){
      <label class="lchk" style="border:1px solid var(--line);border-radius:10px;margin-bottom:8px;text-transform:none;letter-spacing:normal;font-weight:400;font-size:14px;color:var(--ink)"><input type="checkbox" id="fr_depois"><span>Registrar os frascos depois <span class="sub">(a análise ainda está em andamento)</span></span></label>
      <div id="fr_rowsw"><div class="sub" style="margin:0 0 6px">Uma linha por ID e embalagem. Pode repetir o ID do saco; se a embalagem for diferente, o app guarda separado.</div>${rowsBox("fr","+ Adicionar frascos")}</div></div>
    <div class="full frbal" id="fr_bal"></div>
-   <div class="field"><label for="fr_data">Data *</label><input id="fr_data" type="date" value="${hoje()}"></div>
+   <div class="field"><label for="fr_data">Data * · Hora</label><div class="dhora"><input id="fr_data" type="date" value="${hoje()}">${campoHora("fr_hora")}</div></div>
    <div class="field"><label for="fr_resp">Responsável *</label><select id="fr_resp">${opts(S.cfg.analistas,lastResp(),"Selecione")}</select></div>
    <div class="field full"><label for="fr_obs">Observação</label><input id="fr_obs" placeholder="ex.: nº da análise, parâmetros"></div>
    ${fotoBox([["preparo","Fotos do fracionamento"]])}
@@ -2335,7 +2353,7 @@ function formFrac(id,pre){
   if(pre&&livres.includes(pre)) selQ[pre]=1; else if(livres.length===1&&unOf(livres[0])===1){ selQ[livres[0]]=1; }
   paint();
   m.form.onsubmit=async e=>{ e.preventDefault(); const err=q("#fr_err");
-    const qtd=Number(q("#fr_qtd").value); const resp=q("#fr_resp").value, data=q("#fr_data").value, depois=q("#fr_depois").checked;
+    setHora(q("#fr_hora").value); const qtd=Number(q("#fr_qtd").value); const resp=q("#fr_resp").value, data=q("#fr_data").value, depois=q("#fr_depois").checked;
     if(livres.length&&!selUn()){ err.textContent="Toque no ID do volume que foi aberto."; return; }
     if(!(qtd>0)){ err.textContent="Informe quantos volumes foram abertos."; return; }
     if(qtd>DF+1e-9){ err.textContent=`A quantidade passa do disponível (${nf(DF)}).`; return; }
@@ -2377,7 +2395,7 @@ function reclassificar(id){
      ${io.ids.length?`<div class="chips" id="rc_chips" style="margin-bottom:6px"><span class="sub" style="width:100%">Clique para marcar o ID inteiro · <button type="button" class="btn sm" id="rc_all">Marcar todos</button></span>${io.ids.map(i=>`<button type="button" class="chip rcc" data-id="${esc(i)}" style="padding:3px 10px;cursor:pointer;font-family:var(--mono);border:1px solid var(--line)">${esc(idLabel(i,io.q,io.kg))}</button>`).join("")}</div><div id="rc_sel" style="display:flex;flex-direction:column;gap:6px"></div>`:`<span class="sub">Este lote não tem IDs registrados. Informe só a quantidade.</span>`}</div>
    <div class="field"><label for="rc_qtd">Quantidade *</label><input id="rc_qtd" type="number" min="1" step="1" value="${io.ids.length?"":r.saldo}"></div>
    <div class="field"><label for="rc_kg">Peso (kg)</label><input id="rc_kg" inputmode="decimal" placeholder="calculado pelos IDs" style="font-family:var(--mono)"></div>
-   <div class="field"><label for="rc_data">Data *</label><input id="rc_data" type="date" value="${hoje()}"></div>
+   <div class="field"><label for="rc_data">Data * · Hora</label><div class="dhora"><input id="rc_data" type="date" value="${hoje()}">${campoHora("rc_hora")}</div></div>
    <div class="field"><label for="rc_mot">Motivo *</label><select id="rc_mot">${opts((S.cfg.motivosReclass&&S.cfg.motivosReclass.length)?S.cfg.motivosReclass:["Outro"])}</select></div>
    <div class="field full"><label for="rc_cli">Cliente / acordo (opcional)</label><select id="rc_cli"><option value="">—</option>${S.clientes.filter(c=>(c.tipo||"Cliente")==="Cliente").sort((a,b)=>a.nome.localeCompare(b.nome,"pt")).map(c=>`<option value="${c.id}">${esc(c.nome)}${c.pais?" · "+esc(c.pais):""}</option>`).join("")}</select></div>
    <div class="field full"><label for="rc_resp">Responsável *</label><select id="rc_resp">${opts(S.cfg.analistas,lastResp(),"Selecione")}</select></div>
@@ -2413,7 +2431,7 @@ function reclassificar(id){
   m.ov.addEventListener("paste",ev=>{ if(ev.target.id!=="rc_kg") return; const t=(ev.clipboardData||window.clipboardData)?.getData("text"); if(!t) return; ev.preventDefault(); const v=parseKg(t); ev.target.value=v==null?t.trim():String(v).replace(".",","); ev.target.dataset.touched="1"; paint(); });
   paint();
   m.form.onsubmit=async e=>{ e.preventDefault(); const err=q("#rc_err");
-    const dest=q("#rc_dest").value, qtd=Number(q("#rc_qtd").value), data=q("#rc_data").value, resp=q("#rc_resp").value, mot=q("#rc_mot").value;
+    setHora(q("#rc_hora").value); const dest=q("#rc_dest").value, qtd=Number(q("#rc_qtd").value), data=q("#rc_data").value, resp=q("#rc_resp").value, mot=q("#rc_mot").value;
     const kgTxt=q("#rc_kg").value.trim(), kgVal=kgTxt?parseKg(kgTxt):null;
     const selUn=Object.values(selQ).reduce((s,n)=>s+n,0);
     if(!dest){ err.textContent="Escolha o produto de destino."; return; }
@@ -2527,7 +2545,7 @@ function formDatasEnvase(id){
 }
 function historico(id){
   const r=rows().find(x=>x.id===id); if(!r) return;
-  const M=S.movs.filter(m=>m.amostraId===id).sort((a,b)=>String(b.data).localeCompare(String(a.data))||String(b.criadoEm).localeCompare(String(a.criadoEm)));
+  const M=S.movs.filter(m=>m.amostraId===id).sort((a,b)=>String(b.data).localeCompare(String(a.data))||String(b.hora||"").localeCompare(String(a.hora||""))||String(b.criadoEm).localeCompare(String(a.criadoEm)));
   const info=[["Registro MAPA",r.mapa],["Código interno",r.codigo],["Tipo",r.tipo],["Conteúdo",r.conteudo],["Fabricação",fmtD(r.fabricacao)],["Validade",fmtD(r.validade)],["Localização",r.local],["Cadastrado por",r.responsavel],["Observação",r.obs]].filter(x=>x[1]&&x[1]!=="—");
   const io=idsOf(r);
   const body=`<div class="ref full"><div><div class="prod">${esc(r.produto)}</div><div class="sub">Lote <span class="lote">${esc(r.lote)}</span></div></div><div>${pill(r.st)} <b style="font-family:var(--mono)">${nf(r.saldo)}</b> <span class="sub">${esc(r.unidade||"")}</span></div></div>
@@ -2536,7 +2554,7 @@ function historico(id){
    <div class="full" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px">${info.map(([k,v])=>`<div><div class="sub">${k}</div><div>${esc(v)}</div></div>`).join("")}</div>
    ${(r.locaisHist||[]).length?`<div class="full"><div class="sub" style="margin-bottom:4px">Mudanças de local</div><div class="tablebox"><table><thead><tr><th>Data</th><th>De</th><th>Para</th><th>Responsável</th><th>Obs.</th></tr></thead><tbody>${r.locaisHist.slice().reverse().map(h=>`<tr><td class="mono">${fmtD(h.data)}</td><td>${esc(h.de||"—")}</td><td><b>${esc(h.para)}</b></td><td>${esc(h.resp||h.por||"")}</td><td class="sub">${esc(h.obs||"")}</td></tr>`).join("")}</tbody></table></div></div>`:""}
    <div class="full tablebox"><table><thead><tr><th>Data</th><th>Tipo</th><th class="num">Qtd</th><th>Motivo</th><th>Destino</th><th>Responsável</th><th>Obs.</th></tr></thead><tbody>
-   ${M.map(m=>`<tr><td class="mono">${fmtD(m.data)}</td><td class="mv-${m.tipo}"><b>${MV_LABEL[m.tipo]||esc(m.tipo)}</b></td><td class="num">${Number(m.qtd)===0?"":((m.tipo==="entrada"||m.tipo==="reclass_in"||(m.tipo==="ajuste"&&m.qtd>0))?"+":"−")}${nf(Math.abs(m.qtd))}</td><td>${esc(m.motivo)}</td><td>${esc(m.destino)}</td><td>${esc(m.responsavel)}</td><td class="sub">${esc(m.obs||"")}${m.ids?` · ID ${esc(m.ids)}`:""}</td></tr>`).join("")||`<tr><td colspan="7" class="muted">Sem movimentações.</td></tr>`}
+   ${M.map(m=>`<tr><td class="mono" title="${esc(lancInfo(m))}">${fmtDM(m)}<div class="sub" style="font-family:var(--sans,inherit);font-size:11px">${esc(lancInfo(m).split(" · ")[0]||"")}</div></td><td class="mv-${m.tipo}"><b>${MV_LABEL[m.tipo]||esc(m.tipo)}</b></td><td class="num">${Number(m.qtd)===0?"":((m.tipo==="entrada"||m.tipo==="reclass_in"||(m.tipo==="ajuste"&&m.qtd>0))?"+":"−")}${nf(Math.abs(m.qtd))}</td><td>${esc(m.motivo)}</td><td>${esc(m.destino)}</td><td>${esc(m.responsavel)}</td><td class="sub">${esc(m.obs||"")}${m.ids?` · ID ${esc(m.ids)}`:""}</td></tr>`).join("")||`<tr><td colspan="7" class="muted">Sem movimentações.</td></tr>`}
    </tbody></table></div>`;
   const ro=S.readonly;
   const m=modal("Detalhes da amostra",body,`${ro||!FULL()?"":`<button type="button" class="btn" id="h_ed" style="margin-right:auto">Editar cadastro</button>`}${!ro&&FULL()&&r.saldo>0&&!r.descartada?`<button type="button" class="btn" id="h_rc">Reclassificar</button>`:""}${!ro&&FULL()&&!r.descartada?`<button type="button" class="btn" id="h_aj">Ajustar volumes e saldo</button>`:""}${!ro&&!r.descartada?`<button type="button" class="btn" id="h_lc">Mudar local</button>`:""}${io.ids.length?`<button type="button" class="btn" id="h_etq">🏷 Etiquetas</button>`:""}${!ro&&dispFrac(r)>0&&!r.descartada?`<button type="button" class="btn" id="h_fr">Fracionar</button>`:""}${!ro&&r.saldo>0&&!r.descartada?`<button type="button" class="btn" id="h_rt">Retirar</button>`:""}<button type="button" class="btn primary" data-close>Fechar</button>`,true);
@@ -2862,6 +2880,8 @@ function imprimirEtq(pages,ori){
 var QR_PEND=(location.hash.match(/^#qr=([^~]+)~(.+)$/)||[]).slice(1).map(qrDec);
 window.addEventListener("hashchange",()=>{ const m=location.hash.match(/^#qr=([^~]+)~(.+)$/); if(m){ QR_PEND=[qrDec(m[1]),qrDec(m[2])]; render(); } });
 
+document.addEventListener("change",e=>{ const t=e.target; if(!(t instanceof HTMLInputElement)||t.type!=="date"||!/_data$/.test(t.id)) return; const h=document.getElementById(t.id.replace(/_data$/,"_hora")); if(!h||h.dataset.mexeu) return; h.value=t.value===hoje()?horaAgora():""; });
+document.addEventListener("input",e=>{ const t=e.target; if(t instanceof HTMLInputElement&&t.classList.contains("mvhora")) t.dataset.mexeu="1"; });
 /* ---------- Leitor de QR code dentro do app (câmera do celular) ---------- */
 let _jsqr=null;
 const carregaJsQR=()=>_jsqr||(_jsqr=loadScript("https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js").catch(()=>loadScript("https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js")).then(()=>{ if(!window.jsQR) throw new Error("jsQR"); }).catch(e=>{ _jsqr=null; throw e; }));
@@ -2950,9 +2970,9 @@ const WA_SECS=[
   ["baixo","⚠️",c=>`Estoque baixo (saldo até ${nf(c.minUn)} un${c.minKg?` ou ${fkg(c.minKg)} kg`:""})`,r=>`${r.produto} · lote ${r.lote} · ${nf(r.saldo)} ${r.unidade||"un"}${kgOf(r)?` · ${fkg(kgOf(r))} kg`:""} · ${r.local||"sem local"}`],
   ["vencer","⏰",c=>`Vencem em até ${S.cfg.alerta||60} dias`,r=>`${r.produto} · lote ${r.lote} · vence ${fmtD(r.validade)} (${r.dias===0?"hoje":r.dias+" d"}) · ${nf(r.saldo)} ${r.unidade||"un"}`],
   ["vencidas","❌",c=>"Vencidas com saldo · separar para descarte",r=>`${r.produto} · lote ${r.lote} · venceu ${fmtD(r.validade)} · ${nf(r.saldo)} ${r.unidade||"un"} · ${r.local||"sem local"}`],
-  ["pend","⏳",c=>`Aguardando confirmação há ${c.pendDias} dia${c.pendDias===1?"":"s"} ou mais`,m=>`${fmtD(m.data)} · ${MV_LABEL[m.tipo]||m.tipo} · ${m.produto} · lote ${m.lote} · ${nf(Math.abs(Number(m.qtd)||0))} un · por ${m.porNome||m.responsavel||"?"}`],
-  ["frac","🧪",c=>`Fracionamentos aguardando os frascos há ${c.fracDias} dias ou mais`,m=>`${fmtD(m.data)} · ${m.produto} · lote ${m.lote} · ${m.ids||""}${m.kg?` · ${fkg(Number(m.kg))} kg`:""}`],
-  ["rec","🚫",c=>`Lançamentos recusados nos últimos ${c.recDias} dias`,m=>`${fmtD(m.data)} · ${MV_LABEL[m.tipo]||m.tipo} · ${m.produto} · lote ${m.lote} · ${m.porNome||m.responsavel||""}${m.recusaMotivo?` · motivo: ${m.recusaMotivo}`:""}`]];
+  ["pend","⏳",c=>`Aguardando confirmação há ${c.pendDias} dia${c.pendDias===1?"":"s"} ou mais`,m=>`${fmtDM(m)} · ${MV_LABEL[m.tipo]||m.tipo} · ${m.produto} · lote ${m.lote} · ${nf(Math.abs(Number(m.qtd)||0))} un · por ${m.porNome||m.responsavel||"?"}`],
+  ["frac","🧪",c=>`Fracionamentos aguardando os frascos há ${c.fracDias} dias ou mais`,m=>`${fmtDM(m)} · ${m.produto} · lote ${m.lote} · ${m.ids||""}${m.kg?` · ${fkg(Number(m.kg))} kg`:""}`],
+  ["rec","🚫",c=>`Lançamentos recusados nos últimos ${c.recDias} dias`,m=>`${fmtDM(m)} · ${MV_LABEL[m.tipo]||m.tipo} · ${m.produto} · lote ${m.lote} · ${m.porNome||m.responsavel||""}${m.recusaMotivo?` · motivo: ${m.recusaMotivo}`:""}`]];
 function msgWA(A,sel){
   const lim=15; const partes=[`*Amostras PA · Alertas de ${fmtD(hoje())}*`];
   let n=0;
@@ -3104,7 +3124,7 @@ async function gerarPDF(o){
   const FX=filtroExp(o); const okP=FX.okA;
   const R=rows().filter(FX.okA); const ativas=R.filter(r=>FX.set?true:(r.saldo>0&&!r.descartada)).sort((a,b)=>a.produto.localeCompare(b.produto,"pt")||String(a.validade).localeCompare(String(b.validade)));
   const per=m=>(!o.de||String(m.data)>=o.de)&&(!o.ate||String(m.data)<=o.ate);
-  const MV=S.movs.filter(m=>FX.okM(m)&&per(m)).sort((a,b)=>String(a.data).localeCompare(String(b.data))||String(a.criadoEm).localeCompare(String(b.criadoEm)));
+  const MV=S.movs.filter(m=>FX.okM(m)&&per(m)).sort((a,b)=>String(a.data).localeCompare(String(b.data))||String(a.hora||"").localeCompare(String(b.hora||""))||String(a.criadoEm).localeCompare(String(b.criadoEm)));
   const per_txt=!o.de&&!o.ate?"todo o histórico":`${o.de?fmtD(o.de):"início"} a ${o.ate?fmtD(o.ate):"hoje"}`;
   const top=30; let y=top;
   const T=(txt,x,yy,sz,col,bold,al)=>{ doc.setFont("helvetica",bold?"bold":"normal"); doc.setFontSize(sz); doc.setTextColor(...col); doc.text(String(txt),x,yy,al?{align:al}:undefined); };
@@ -3161,7 +3181,7 @@ async function gerarPDF(o){
     const sit=m=>m.status==="pendente"?"Aguardando":m.status==="recusada"?"Recusada":"Confirmada";
     tabela(["Data","Tipo","Produto","Lote","Qtd","Tipo de saída / motivo","Destino","ID(s)","Peso (kg)","Responsável","Situação","Observação"],
       MV.map(m=>{ const out=m.tipo==="saida"||m.tipo==="descarte"; const sg=(m.tipo==="entrada"||m.tipo==="reclass_in"||(m.tipo==="ajuste"&&m.qtd>0))?"+":Number(m.qtd)===0?"":"-";
-        return [fmtD(m.data),MV_LABEL[m.tipo]||m.tipo,m.produto,m.lote,sg+nf(Math.abs(Number(m.qtd)||0)),[out?(m.fracId?"Fracionamento":catOf(m)):"",m.motivo&&m.motivo!=="Fracionamento"?m.motivo:""].filter(Boolean).join(" · "),m.cliente||m.destino||"",m.ids||"",m.kg?fkg(Number(m.kg)):"",m.responsavel||"",sit(m),String(m.obs||"").slice(0,140)]; }),
+        return [fmtDM(m),MV_LABEL[m.tipo]||m.tipo,m.produto,m.lote,sg+nf(Math.abs(Number(m.qtd)||0)),[out?(m.fracId?"Fracionamento":catOf(m)):"",m.motivo&&m.motivo!=="Fracionamento"?m.motivo:""].filter(Boolean).join(" · "),m.cliente||m.destino||"",m.ids||"",m.kg?fkg(Number(m.kg)):"",m.responsavel||"",sit(m),String(m.obs||"").slice(0,140)]; }),
       {0:{cellWidth:17},1:{cellWidth:18},2:{cellWidth:44},3:{cellWidth:17,fontStyle:"bold"},4:{cellWidth:11,halign:"right"},5:{cellWidth:30},6:{cellWidth:22},7:{cellWidth:28,fontSize:6.6},8:{cellWidth:14,halign:"right"},9:{cellWidth:20},10:{cellWidth:17},11:{cellWidth:"auto",fontSize:6.6}},
       {didParseCell:d=>{ if(d.section!=="body") return; const m=MV[d.row.index]; if(!m) return;
         if(d.column.index===1) d.cell.styles.textColor=m.tipo==="entrada"||m.tipo==="reclass_in"?C.ok:m.tipo==="descarte"?C.bad:C.acc;
@@ -3171,7 +3191,7 @@ async function gerarPDF(o){
     const F=fracAbertos().filter(FX.okM);
     titulo("Fracionamentos aguardando os frascos","Volumes abertos para o laboratório interno cujo retorno em frascos ainda não foi registrado");
     tabela(["Data","Produto","Lote","Volume aberto","Peso aberto (kg)","Responsável","Situação"],
-      F.map(m=>[fmtD(m.data),m.produto,m.lote,m.ids||nf(m.qtd),m.kg?fkg(Number(m.kg)):"",m.responsavel||"",m.status==="pendente"?"Aguardando confirmação":"Confirmada"]),
+      F.map(m=>[fmtDM(m),m.produto,m.lote,m.ids||nf(m.qtd),m.kg?fkg(Number(m.kg)):"",m.responsavel||"",m.status==="pendente"?"Aguardando confirmação":"Confirmada"]),
       {0:{cellWidth:20},1:{cellWidth:80},2:{cellWidth:24,fontStyle:"bold"},4:{halign:"right"}});
   }
   /* cabeçalho e rodapé em todas as páginas */
@@ -3197,7 +3217,7 @@ async function exportar(f){
   const FX=filtroExp(f);
   const R=rows().filter(FX.okA).sort((a,b)=>a.produto.localeCompare(b.produto,"pt"));
   const est=R.map(r=>({"Produto":r.produto,"Registro MAPA":r.mapa||"","Código interno":r.codigo||"","Lote":r.lote,"Tipo":r.tipo||"","Conteúdo/unid.":r.conteudo||"","Fabricação":fmtD(r.fabricacao),"Validade":fmtD(r.validade),"Dias p/ vencer":r.dias??"","Situação":ST_LABEL[r.st],"Saldo":r.saldo,"Unidade":r.unidade||"","Localização":r.local||"","Peso em estoque (kg)":r.saldo>0&&!r.descartada?Math.round(kgOf(r)*1000)/1000:0,"IDs em estoque":idsOf(r).ids.map(i=>idLabel(i,idsOf(r).q,idsOf(r).kg,idsOf(r).emb)).join("; "),"Última atualização":fmtD(r.atual),"Responsável":r.respUlt,"Observação":r.obs||""}));
-  const mv=S.movs.filter(FX.okM).sort((a,b)=>String(a.data).localeCompare(String(b.data))).map(m=>({"Data":fmtD(m.data),"Mês":m.data?`${MES[+m.data.slice(5,7)-1]}${m.data.slice(0,4)}`:"","Tipo":MV_LABEL[m.tipo]||m.tipo,"Produto":m.produto,"Lote":m.lote,"Quantidade":m.qtd,"Tipo de saída":(m.tipo==="saida"||m.tipo==="descarte")?catOf(m):"","Motivo":m.motivo||"","Destino":m.cliente||m.destino||"","ID(s)":m.ids||"","Peso (kg)":m.kg||"","Responsável":m.responsavel||"","Observação":m.obs||"","Fotos":m.fotos||0,"Situação":m.status==="pendente"?"Aguardando confirmação":m.status==="recusada"?"Recusada":"Confirmada","Lançado por":m.porNome||m.por||"","Confirmado/recusado por":m.confirmadoNome||m.confirmadoPor||m.recusadoNome||m.recusadoPor||"","Motivo da recusa":m.recusaMotivo||""}));
+  const mv=S.movs.filter(FX.okM).sort((a,b)=>String(a.data).localeCompare(String(b.data))||String(a.hora||"").localeCompare(String(b.hora||""))||String(a.criadoEm).localeCompare(String(b.criadoEm))).map(m=>({"Data":fmtD(m.data),"Hora":m.hora||"","Lançado em":m.criadoEm?new Date(m.criadoEm).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}):"","Mês":m.data?`${MES[+m.data.slice(5,7)-1]}${m.data.slice(0,4)}`:"","Tipo":MV_LABEL[m.tipo]||m.tipo,"Produto":m.produto,"Lote":m.lote,"Quantidade":m.qtd,"Tipo de saída":(m.tipo==="saida"||m.tipo==="descarte")?catOf(m):"","Motivo":m.motivo||"","Destino":m.cliente||m.destino||"","ID(s)":m.ids||"","Peso (kg)":m.kg||"","Responsável":m.responsavel||"","Observação":m.obs||"","Fotos":m.fotos||0,"Situação":m.status==="pendente"?"Aguardando confirmação":m.status==="recusada"?"Recusada":"Confirmada","Lançado por":m.porNome||m.por||"","Confirmado/recusado por":m.confirmadoNome||m.confirmadoPor||m.recusadoNome||m.recusadoPor||"","Motivo da recusa":m.recusaMotivo||""}));
   const wb=XLSX.utils.book_new();
   const add=(name,data,cols)=>{ data=data.map(o=>{ const x={}; for(const k in o){ const v=o[k]; x[k]=(v===""||v===null||v===undefined||(typeof v==="string"&&!v.trim()))?"—":v; } return x; });
     const ws=XLSX.utils.json_to_sheet(data.length?data:[{"":"Sem registros"}]); ws["!cols"]=cols.map(w=>({wch:w})); XLSX.utils.book_append_sheet(wb,ws,name); };
@@ -3210,7 +3230,7 @@ async function exportar(f){
   const ev=enviosAll().filter(FX.okL); if(ev.length) add("Envios clientes-lab",ev.slice().sort((a,b)=>String(a.data).localeCompare(String(b.data))).map(e=>({"Data":fmtD(e.data),"Cliente / laboratório":cn(e.clienteId).nome||e.cliente||"","Tipo":cn(e.clienteId).tipo||"","País":cn(e.clienteId).pais||"","Produto":e.produto,"Lote":e.lote,"ID(s)":e.ids||"","Quantidade":e.qtd,"Peso (kg)":e.kg||"","Responsável":e.responsavel||"","Observação":e.obs||"","Origem":e.origem==="planilha"?"Planilha":"App"})),[12,26,14,50,12,10,16,30,10]);
   if(S.hist.length&&!FX.set) add("Histórico mensal",S.hist.filter(h=>FX.okL({produto:h.produto})).sort((a,b)=>String(a.mes).localeCompare(b.mes)||String(a.produto).localeCompare(b.produto,"pt")).map(h=>({"Mês":h.mes,"Produto":h.produto,"Unidades retiradas":h.qtd,"Lotes":h.lotes||""})),[10,56,18,8]);
   add("Produtos",PRODS().map(p=>({"Produto":p.nome,"Registro MAPA":p.mapa||"","Categoria":p.categoria||""})),[56,22,14]);
-  add("Movimentações",mv,[12,10,10,30,14,10,18,24,12,16,10,16,30,8,22,24,24,30]);
+  add("Movimentações",mv,[12,7,16,10,10,30,14,10,18,24,12,16,10,16,30,8,22,24,24,30]);
   const out=XLSX.write(wb,{bookType:"xlsx",type:"array"});
   const fname=`Amostras_Produto_Acabado_${FX.lotes.length===1?"Lote_"+FX.lotes[0].replace(/[^\w.-]+/g,"-")+"_":FX.ativo?"filtrado_":""}${hoje().split("-").reverse().join(".")}.xlsx`;
   if(f&&f.prever) return {wb,out,fname};
@@ -3234,6 +3254,7 @@ async function backupJSON(btn){
     const txt=JSON.stringify(out);
     const dlc=DL;
     await dlc.save({filename:`backup_amostras_${hoje()}.json`,data:txt});
+    try{ await store.saveCfg({...S.cfg,ultimoBackup:hoje()}); }catch(e){}
     toast(`Backup gerado: ${out.colecoes.amostras.length} amostras, ${out.colecoes.movs.length} movimentações`);
   }catch(e){ if(!(e&&e.code==="declined")){ console.error(e); toast("Não foi possível gerar o backup."); } }
   finally{ btn.disabled=false; btn.textContent=t0; }
