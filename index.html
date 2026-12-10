@@ -275,6 +275,9 @@ td>.rowacts{min-width:172px}
 /* ---------- Local de armazenamento ---------- */
 .linkbtn{background:none;border:0;padding:2px 0;color:inherit;font:inherit;cursor:pointer;text-align:left;text-decoration:underline dotted;text-decoration-color:var(--dim);text-underline-offset:3px}
 .linkbtn:hover{color:var(--accent)}
+.prevrel{max-height:68vh;overflow:auto;background:var(--surface2);border-radius:10px;padding:10px}.pvpage{display:block;width:100%;height:auto;margin:0 auto 12px;box-shadow:0 2px 10px rgba(0,0,0,.18);background:#fff}
+#pv_tabs .chip{border:1px solid var(--line2);padding:6px 12px;cursor:pointer;font:inherit;font-size:13px;font-weight:600}#pv_tabs .chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.pvtab td,.pvtab th{white-space:nowrap;font-size:12.5px}
 .elrow{padding:10px 12px;border-top:1px solid var(--line)}.elrow:first-child{border-top:0}
 .elhead{display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:13.5px}
 .elids{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0 28px}
@@ -3005,9 +3008,10 @@ function exportMenu(){
       <div class="lchkbox" id="ex_lots" style="max-height:230px;overflow:auto"></div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="sub" id="ex_lsum" style="flex:1;min-width:180px"></span><button type="button" class="btn sm" id="ex_lall">Marcar os listados</button><button type="button" class="btn sm" id="ex_lnone">Limpar</button></div></div>
     <div class="formerr full" id="ex_err"></div>`,
-    `<button type="button" class="btn" data-close>Cancelar</button><button type="submit" class="btn primary" id="ex_go">Baixar PDF</button>`);
-  const q=x=>md.ov.querySelector(x);
-  const sync=()=>{ const pdf=q('input[name="ex_fmt"]:checked').value==="pdf"; q("#ex_pdfopts").hidden=!pdf; q("#ex_go").textContent=pdf?"Baixar PDF":"Baixar Excel"; };
+    `<button type="button" class="btn" data-close>Cancelar</button><button type="button" class="btn" id="ex_dl">Baixar PDF</button><button type="submit" class="btn primary" id="ex_go">👁 Visualizar</button>`);
+  const q=x=>md.ov.querySelector(x); let prever=true;
+  const sync=()=>{ const pdf=q('input[name="ex_fmt"]:checked').value==="pdf"; q("#ex_pdfopts").hidden=!pdf; q("#ex_dl").textContent=pdf?"Baixar sem visualizar":"Baixar sem visualizar"; };
+  q("#ex_dl").onclick=()=>{ prever=false; md.form.requestSubmit(); };
   md.ov.querySelectorAll('input[name="ex_fmt"]').forEach(r=>r.addEventListener("change",sync)); sync();
   /* lotes */
   const SEL=new Set(); let autoTudo=false; const R=rows();
@@ -3032,12 +3036,47 @@ function exportMenu(){
     const pv=q("#ex_prod").value.trim(); const ids=SEL.size?[...SEL]:null;
     if(pv&&!ids&&!R.some(r=>norm(r.produto).includes(norm(pv)))){ err.textContent="Nenhum lote encontrado para esse produto."; return; }
     const filtro={prod:ids?"":pv,ids,lotes:ids?R.filter(r=>SEL.has(r.id)).map(r=>r.lote):[]};
-    if(q('input[name="ex_fmt"]:checked').value==="xlsx"){ md.close(); exportar(filtro); return; }
+    if(q('input[name="ex_fmt"]:checked').value==="xlsx"){ md.close(); if(prever) previaExcel(filtro); else exportar(filtro); prever=true; return; }
     const tudo=q("#ex_tudo").checked;
     const o={...filtro,de:tudo?"":q("#ex_de").value,ate:tudo?"":q("#ex_ate").value}; sec.forEach(([k])=>o[k]=q("#ex_"+k).checked);
     if(!sec.some(([k])=>o[k])){ err.textContent="Marque pelo menos uma parte do relatório."; return; }
     if(o.mov&&o.de&&o.ate&&o.ate<o.de){ err.textContent="A data final do período é anterior à inicial."; return; }
-    md.close(); gerarPDF(o); };
+    md.close(); if(prever) previaPDF(o); else gerarPDF(o); prever=true; };
+}
+/* ---------- visualização antes de baixar ---------- */
+const PDFJS="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js", PDFJS_W="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+function janelaPrevia(titulo,fname,corpo,baixar,voltar){
+  const m=modal(titulo,`<div class="full sub" style="margin-top:-4px">Arquivo: <b>${esc(fname)}</b></div><div class="full prevrel" id="pv_box">${corpo}</div>`,
+    `<button type="button" class="btn" id="pv_back">← Voltar às opções</button><button type="button" class="btn primary" id="pv_dl">⬇ Baixar</button>`,true);
+  m.ov.querySelector("#pv_dl").onclick=async()=>{ const b=m.ov.querySelector("#pv_dl"); b.disabled=true; try{ await baixar(); m.close(); }catch(e){ if(e&&e.code!=="declined") toast("Não foi possível baixar agora."); b.disabled=false; } };
+  m.ov.querySelector("#pv_back").onclick=()=>{ m.close(); voltar(); };
+  return m;
+}
+async function previaPDF(o){
+  const m0=modal("Visualizar relatório",`<div class="full sub" style="padding:30px;text-align:center">Gerando a visualização…</div>`,`<button type="button" class="btn" data-close>Fechar</button>`);
+  const r=await gerarPDF({...o,prever:true}); if(!r){ m0.close(); return; }
+  try{ if(!window.pdfjsLib) await loadScript(PDFJS); window.pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS_W; }
+  catch(e){ m0.close(); toast("A visualização não carregou. Baixando o PDF."); await DL.save({filename:r.fname,data:r.blob}); return; }
+  m0.close();
+  const m=janelaPrevia("Visualizar relatório (PDF)",r.fname,`<div class="sub" id="pv_info" style="margin-bottom:8px">Carregando páginas…</div><div id="pv_pages"></div>`,
+    async()=>{ await DL.save({filename:r.fname,data:r.blob}); toast("Relatório em PDF baixado"); }, ()=>exportMenu());
+  try{
+    const pdf=await window.pdfjsLib.getDocument({data:new Uint8Array(await r.blob.arrayBuffer())}).promise;
+    const info=m.ov.querySelector("#pv_info"), box=m.ov.querySelector("#pv_pages"); info.textContent=`${pdf.numPages} página${pdf.numPages===1?"":"s"} · role para ver todas`;
+    const larg=Math.min(1100,box.clientWidth||900);
+    for(let i=1;i<=pdf.numPages;i++){ if(!document.body.contains(m.ov)) break; const pg=await pdf.getPage(i); const v1=pg.getViewport({scale:1}); const sc=larg/v1.width*Math.min(2,window.devicePixelRatio||1);
+      const vp=pg.getViewport({scale:sc}); const cv=document.createElement("canvas"); cv.width=vp.width; cv.height=vp.height; cv.className="pvpage"; cv.setAttribute("aria-label",`Página ${i}`);
+      box.appendChild(cv); await pg.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise; }
+  }catch(e){ console.error(e); const b=m.ov.querySelector("#pv_pages"); if(b) b.innerHTML=`<div class="sub">Não foi possível mostrar a visualização. Use “Baixar” para abrir o PDF.</div>`; }
+}
+async function previaExcel(f){
+  const r=await exportar({...f,prever:true}); if(!r) return;
+  const nomes=r.wb.SheetNames;
+  const tab=n=>{ const ws=r.wb.Sheets[n]; const L=XLSX.utils.sheet_to_json(ws,{header:1,defval:"—"}); const head=L[0]||[], body=L.slice(1), lim=body.slice(0,200);
+    return `<div class="sub" style="margin:6px 0">${body.length} linha${body.length===1?"":"s"}${body.length>200?" · mostrando as primeiras 200":""}</div><div class="tablebox" style="max-height:56vh;overflow:auto"><table class="pvtab"><thead><tr>${head.map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${lim.map(l=>`<tr>${head.map((_,i)=>`<td>${esc(l[i]??"—")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`; };
+  const m=janelaPrevia("Visualizar planilha (Excel)",r.fname,`<div class="chips" id="pv_tabs" role="tablist" style="display:flex;flex-wrap:wrap;gap:6px">${nomes.map((n,i)=>`<button type="button" class="chip${i?"":" on"}" role="tab" data-i="${i}">${esc(n)}</button>`).join("")}</div><div id="pv_sheet">${tab(nomes[0])}</div>`,
+    async()=>{ await DL.save({filename:r.fname,data:new Uint8Array(r.out)}); toast("Planilha exportada"); }, ()=>exportMenu());
+  m.ov.querySelector("#pv_tabs").addEventListener("click",ev=>{ const b=ev.target.closest("[data-i]"); if(!b) return; m.ov.querySelectorAll("#pv_tabs .chip").forEach(x=>x.classList.toggle("on",x===b)); m.ov.querySelector("#pv_sheet").innerHTML=tab(nomes[+b.dataset.i]); });
 }
 /* filtro do relatório: lotes marcados (ids) ou parte do nome do produto */
 function filtroExp(f){ f=f||{}; const set=f.ids&&f.ids.length?new Set(f.ids):null; const pf=f.prod?norm(f.prod):"";
@@ -3055,7 +3094,7 @@ function pesoPorAmostra(R){ const out=[];
     out.push({r,id:baseId(k,e),emb:e,n,kg,ku:n?kg/n:0,fab:d.fab,val:d.val}); }); });
   return out; }
 async function gerarPDF(o){
-  toast("Gerando o PDF…");
+  if(!o.prever) toast("Gerando o PDF…");
   try{ if(!window.jspdf) await loadScript(PDF_LIBS[0]); if(!window.jspdf.jsPDF.API.autoTable) await loadScript(PDF_LIBS[1]); }
   catch(e){ toast("O gerador de PDF não carregou. Confira a internet e tente de novo."); return; }
   try{
@@ -3070,7 +3109,8 @@ async function gerarPDF(o){
   const top=30; let y=top;
   const T=(txt,x,yy,sz,col,bold,al)=>{ doc.setFont("helvetica",bold?"bold":"normal"); doc.setFontSize(sz); doc.setTextColor(...col); doc.text(String(txt),x,yy,al?{align:al}:undefined); };
   const titulo=(t,sub)=>{ if(y>H-45){ doc.addPage(); y=top; } T(t,M,y,12.5,C.ink,true); if(sub) T(sub,M,y+5,8.5,C.mut,false); y+=sub?9:5; };
-  const tabela=(head,body,colStyles,extra)=>{ doc.autoTable({head:[head],body:body.length?body:[[{content:"Sem registros.",colSpan:head.length,styles:{textColor:C.mut,fontStyle:"italic"}}]],startY:y,margin:{top:top,bottom:16,left:M,right:M},rowPageBreak:"avoid",
+  const vz=v=>v===""||v===null||v===undefined||(typeof v==="string"&&!v.trim());
+  const tabela=(head,body,colStyles,extra)=>{ body=body.map(r=>r.map(c=>vz(c)?"—":(c&&typeof c==="object"&&"content" in c&&vz(c.content)&&!c.colSpan)?{...c,content:"—"}:c)); doc.autoTable({head:[head],body:body.length?body:[[{content:"Sem registros.",colSpan:head.length,styles:{textColor:C.mut,fontStyle:"italic"}}]],startY:y,margin:{top:top,bottom:16,left:M,right:M},rowPageBreak:"avoid",
       theme:"grid",styles:{font:"helvetica",fontSize:7.6,cellPadding:1.5,textColor:C.ink,lineColor:C.line,lineWidth:0.15,valign:"middle",overflow:"linebreak"},
       headStyles:{fillColor:C.ink,textColor:255,fontStyle:"bold",fontSize:7.8},alternateRowStyles:{fillColor:C.zeb},columnStyles:colStyles||{},...(extra||{})});
     y=doc.lastAutoTable.finalY+10; };
@@ -3148,6 +3188,7 @@ async function gerarPDF(o){
     T("App Amostras PA · gskmilena-ctrl.github.io/amostras-pa",M,H-5.5,7,C.mut,false);
     T(`Página ${i} de ${n}`,W-M,H-5.5,7,C.mut,false,"right"); }
   const fname=`Relatorio_Amostras_PA_${FX.lotes.length===1?"Lote_"+FX.lotes[0].replace(/[^\w.-]+/g,"-")+"_":""}${hoje().split("-").reverse().join(".")}.pdf`;
+  if(o.prever) return {blob:doc.output("blob"),fname};
   await DL.save({filename:fname,data:doc.output("blob")}); toast("Relatório em PDF baixado");
   }catch(e){ console.error(e); toast("Não foi possível gerar o PDF agora."); }
 }
@@ -3158,7 +3199,8 @@ async function exportar(f){
   const est=R.map(r=>({"Produto":r.produto,"Registro MAPA":r.mapa||"","Código interno":r.codigo||"","Lote":r.lote,"Tipo":r.tipo||"","Conteúdo/unid.":r.conteudo||"","Fabricação":fmtD(r.fabricacao),"Validade":fmtD(r.validade),"Dias p/ vencer":r.dias??"","Situação":ST_LABEL[r.st],"Saldo":r.saldo,"Unidade":r.unidade||"","Localização":r.local||"","Peso em estoque (kg)":r.saldo>0&&!r.descartada?Math.round(kgOf(r)*1000)/1000:0,"IDs em estoque":idsOf(r).ids.map(i=>idLabel(i,idsOf(r).q,idsOf(r).kg,idsOf(r).emb)).join("; "),"Última atualização":fmtD(r.atual),"Responsável":r.respUlt,"Observação":r.obs||""}));
   const mv=S.movs.filter(FX.okM).sort((a,b)=>String(a.data).localeCompare(String(b.data))).map(m=>({"Data":fmtD(m.data),"Mês":m.data?`${MES[+m.data.slice(5,7)-1]}${m.data.slice(0,4)}`:"","Tipo":MV_LABEL[m.tipo]||m.tipo,"Produto":m.produto,"Lote":m.lote,"Quantidade":m.qtd,"Tipo de saída":(m.tipo==="saida"||m.tipo==="descarte")?catOf(m):"","Motivo":m.motivo||"","Destino":m.cliente||m.destino||"","ID(s)":m.ids||"","Peso (kg)":m.kg||"","Responsável":m.responsavel||"","Observação":m.obs||"","Fotos":m.fotos||0,"Situação":m.status==="pendente"?"Aguardando confirmação":m.status==="recusada"?"Recusada":"Confirmada","Lançado por":m.porNome||m.por||"","Confirmado/recusado por":m.confirmadoNome||m.confirmadoPor||m.recusadoNome||m.recusadoPor||"","Motivo da recusa":m.recusaMotivo||""}));
   const wb=XLSX.utils.book_new();
-  const add=(name,data,cols)=>{ const ws=XLSX.utils.json_to_sheet(data.length?data:[{"":"Sem registros"}]); ws["!cols"]=cols.map(w=>({wch:w})); XLSX.utils.book_append_sheet(wb,ws,name); };
+  const add=(name,data,cols)=>{ data=data.map(o=>{ const x={}; for(const k in o){ const v=o[k]; x[k]=(v===""||v===null||v===undefined||(typeof v==="string"&&!v.trim()))?"—":v; } return x; });
+    const ws=XLSX.utils.json_to_sheet(data.length?data:[{"":"Sem registros"}]); ws["!cols"]=cols.map(w=>({wch:w})); XLSX.utils.book_append_sheet(wb,ws,name); };
   const cw=[44,20,12,14,20,14,12,12,10,12,8,8,22,14,16,30];
   add("Estoque",est,cw);
   add("Peso por amostra",pesoPorAmostra(R.filter(r=>FX.set?true:(r.saldo>0&&!r.descartada))).map(x=>({"Produto":x.r.produto,"Lote":x.r.lote,"ID":x.id,"Embalagem":x.emb,"Data de envase":fmtD(x.fab),"Validade":fmtD(x.val),"Volumes":x.n,"Peso total (kg)":Math.round(x.kg*1000)/1000,"Peso por volume (kg)":Math.round(x.ku*1000)/1000,"Local":x.r.local||""})),[44,14,10,20,14,12,9,15,18,16]);
@@ -3171,6 +3213,7 @@ async function exportar(f){
   add("Movimentações",mv,[12,10,10,30,14,10,18,24,12,16,10,16,30,8,22,24,24,30]);
   const out=XLSX.write(wb,{bookType:"xlsx",type:"array"});
   const fname=`Amostras_Produto_Acabado_${FX.lotes.length===1?"Lote_"+FX.lotes[0].replace(/[^\w.-]+/g,"-")+"_":FX.ativo?"filtrado_":""}${hoje().split("-").reverse().join(".")}.xlsx`;
+  if(f&&f.prever) return {wb,out,fname};
   const dlc=DL;
   try{ await dlc.save({filename:fname,data:new Uint8Array(out)}); toast("Planilha exportada"); }
   catch(e){ if(e&&e.code!=="declined") toast("Não foi possível exportar agora."); }
