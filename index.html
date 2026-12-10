@@ -275,6 +275,15 @@ td>.rowacts{min-width:172px}
 /* ---------- Local de armazenamento ---------- */
 .linkbtn{background:none;border:0;padding:2px 0;color:inherit;font:inherit;cursor:pointer;text-align:left;text-decoration:underline dotted;text-decoration-color:var(--dim);text-underline-offset:3px}
 .linkbtn:hover{color:var(--accent)}
+.elrow{padding:10px 12px;border-top:1px solid var(--line)}.elrow:first-child{border-top:0}
+.elhead{display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:13.5px}
+.elids{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0 28px}
+.elid{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border:1px solid var(--line2);border-radius:999px;background:var(--surface);font-family:var(--mono);font-size:12.5px;cursor:pointer;user-select:none}
+.elhead input{width:18px!important;height:18px;min-height:0!important;flex:none;margin:1px 0 0;padding:0;accent-color:var(--acc,auto)}
+.elid input{margin:0;width:15px!important;height:15px;min-height:0!important;padding:0;flex:none}
+.elid.off{opacity:.55;background:transparent;text-decoration:line-through}
+.elid .q{font-family:var(--sans,inherit);font-size:11px;color:var(--muted)}
+.elhint{font-size:12px;color:var(--muted);margin:6px 0 0 28px}
 .lchkbox{max-height:280px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;background:var(--sunk)}
 .lchk{display:flex;align-items:center;gap:10px;padding:9px 12px;border-top:1px solid var(--line);cursor:pointer;font-size:13.5px}
 .lchk:first-child{border-top:0}
@@ -2704,30 +2713,38 @@ async function formEtqLote(){
       <div class="sub" style="margin-top:4px">Uma etiqueta por volume de cada ID. Frascos saem no modelo pequeno, ${etqPorFolha()} por etiqueta de 15 × 10 cm, para recortar. Na janela de impressão: impressora de etiquetas, papel 100 × 150 mm, margens “Nenhuma” e escala 100%.</div></div>
     <div class="full"><div class="sub" style="margin-bottom:6px">Prévia da primeira etiqueta</div><div class="etqprev" id="el_prev"></div></div>`;
   const m=modal("Imprimir etiquetas",body,`<button type="button" class="btn" data-close>Fechar</button><button type="submit" class="btn primary" id="el_go">Imprimir</button>`,true);
-  const q=x=>m.ov.querySelector(x); const SEL=new Set(); let primeira=true;
-  const nEtq=r=>{ const io=idsOf(r); return io.ids.reduce((s,k)=>s+((io.q&&io.q[k])||1),0); };
+  const q=x=>m.ov.querySelector(x); const SEL=new Set(); const OFF={}; let primeira=true;
+  const offOf=id=>OFF[id]||(OFF[id]=new Set());
+  const keysSel=r=>idsOf(r).ids.filter(k=>!offOf(r.id).has(k));
+  const nEtq=r=>{ const io=idsOf(r); return keysSel(r).reduce((s,k)=>s+((io.q&&io.q[k])||1),0); };
   const lista=()=>{ const de=q("#el_de").value, ate=q("#el_ate").value, t=norm(q("#el_q").value.trim());
     return rows().filter(r=>!r.descartada&&idsOf(r).ids.length&&situCadastro(r.id)!=="recusada").filter(r=>{ const d=dLocal(r.criadoEm)||r.atual||""; return (!de||d>=de)&&(!ate||d<=ate)&&(!t||norm(r.lote+" "+r.produto).includes(t)); })
       .sort((a,b)=>String(a.criadoEm||"").localeCompare(String(b.criadoEm||""))); };
   const draw=()=>{ const L=lista(), imp=etqImpressas();
     if(primeira){ L.forEach(r=>{ if(!imp.has(r.id)) SEL.add(r.id); }); primeira=false; }
-    q("#el_list").innerHTML=L.length?L.map(r=>{ const sc=situCadastro(r.id); return `<label class="lchk"><input type="checkbox" class="elk" value="${r.id}"${SEL.has(r.id)?" checked":""}><span style="flex:1;min-width:0"><b>${esc(r.produto)}</b> · lote <b style="font-family:var(--mono)">${esc(r.lote)}</b><br><span class="sub">${idsOf(r).ids.map(k=>esc(idLabel(k,idsOf(r).q,null,idsOf(r).emb))).join(", ")}</span></span>
-        <span style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex:none"><b style="font-family:var(--mono)">${nEtq(r)} etq.</b>${sc==="pendente"?`<span class="sub" style="color:var(--warn)">⏳ aguardando confirmação</span>`:`<span class="sub" style="color:var(--ok)">✓ confirmado</span>`}${imp.has(r.id)?`<span class="sub">já impressa neste aparelho</span>`:""}</span></label>`; }).join("")
+    q("#el_list").innerHTML=L.length?L.map(r=>{ const sc=situCadastro(r.id); const io=idsOf(r); const on=SEL.has(r.id); const nk=keysSel(r).length;
+        return `<div class="elrow"><label class="elhead"><input type="checkbox" class="elk" value="${r.id}"${on?" checked":""} aria-label="Lote ${esc(r.lote)}: marcar ou desmarcar todos os IDs"><span style="flex:1;min-width:0"><b>${esc(r.produto)}</b> · lote <b style="font-family:var(--mono)">${esc(r.lote)}</b></span>
+          <span style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex:none"><b style="font-family:var(--mono)">${on?nEtq(r):0} etq.</b>${sc==="pendente"?`<span class="sub" style="color:var(--warn)">⏳ aguardando confirmação</span>`:`<span class="sub" style="color:var(--ok)">✓ confirmado</span>`}${imp.has(r.id)?`<span class="sub">já impressa neste aparelho</span>`:""}</span></label>
+          <div class="elids">${io.ids.map(k=>{ const ok=on&&!offOf(r.id).has(k); const e=io.emb[k]||""; const n=(io.q&&io.q[k])||1; return `<label class="elid${ok?"":" off"}" title="${esc(idLabel(k,io.q,io.kg,io.emb))}"><input type="checkbox" class="eli" data-a="${r.id}" data-k="${esc(k)}"${ok?" checked":""}>${esc(baseId(k,e))}${/frasco|pote/i.test(e)?`<span class="q">${esc(e)}</span>`:""}${n>1?`<span class="q">×${n}</span>`:""}</label>`; }).join("")}</div>
+          ${on&&nk<io.ids.length?`<div class="elhint">${nk} de ${io.ids.length} IDs marcados</div>`:on&&io.ids.length>1?`<div class="elhint">Toque nos IDs para desmarcar os que não quer imprimir.</div>`:""}</div>`; }).join("")
       :`<div class="sub" style="padding:12px">Nenhuma amostra cadastrada nesse período.</div>`;
-    const sel=L.filter(r=>SEL.has(r.id)); const tot=sel.reduce((s,r)=>s+nEtq(r),0);
+    const sel=L.filter(r=>SEL.has(r.id)&&keysSel(r).length); const tot=sel.reduce((s,r)=>s+nEtq(r),0);
     q("#el_sum").innerHTML=`${L.length} lote${L.length===1?"":"s"} no período · <b>${sel.length}</b> marcado${sel.length===1?"":"s"} · <b>${tot}</b> etiqueta${tot===1?"":"s"}`;
     q("#el_go").textContent=tot?`Imprimir ${tot} etiqueta${tot===1?"":"s"}`:"Imprimir"; q("#el_go").disabled=!tot;
     const box=q("#el_prev"); const r0=sel[0];
     if(!r0){ box.innerHTML=`<span class="sub">Marque pelo menos um lote.</span>`; box.style.height=""; return; }
-    const k0=idsOf(r0).ids[0]; box.innerHTML=etqPrevHTML(r0,k0); escalaPrev(box,ehFrasco(r0,k0)?2:1.1); };
-  m.ov.addEventListener("change",ev=>{ const c=ev.target.closest(".elk"); if(c){ if(c.checked) SEL.add(c.value); else SEL.delete(c.value); } draw(); });
+    const k0=keysSel(r0)[0]; box.innerHTML=etqPrevHTML(r0,k0); escalaPrev(box,ehFrasco(r0,k0)?2:1.1); };
+  m.ov.addEventListener("change",ev=>{ const c=ev.target.closest(".elk"); if(c){ if(c.checked){ SEL.add(c.value); offOf(c.value).clear(); } else SEL.delete(c.value); }
+    const ci=ev.target.closest(".eli"); if(ci){ const a=ci.dataset.a, k=ci.dataset.k, r=rows().find(x=>x.id===a); if(!SEL.has(a)){ SEL.add(a); const o=offOf(a); o.clear(); idsOf(r).ids.forEach(x=>{ if(x!==k) o.add(x); }); }
+      else { if(ci.checked) offOf(a).delete(k); else offOf(a).add(k); if(!keysSel(r).length){ SEL.delete(a); offOf(a).clear(); } } }
+    draw(); });
   q("#el_q").addEventListener("input",draw);
-  q("#el_all").onclick=()=>{ lista().forEach(r=>SEL.add(r.id)); draw(); };
+  q("#el_all").onclick=()=>{ lista().forEach(r=>{ SEL.add(r.id); offOf(r.id).clear(); }); draw(); };
   q("#el_new").onclick=()=>{ const imp=etqImpressas(); SEL.clear(); lista().forEach(r=>{ if(!imp.has(r.id)) SEL.add(r.id); }); draw(); };
   q("#el_none").onclick=()=>{ SEL.clear(); draw(); };
   setTimeout(draw,30);
   m.form.onsubmit=e=>{ e.preventDefault(); const sel=lista().filter(r=>SEL.has(r.id)); if(!sel.length) return; const ori=q("#el_ori").value; LS.set("etqOri",ori);
-    const items=[]; sel.forEach(r=>{ const io=idsOf(r); io.ids.forEach(k=>items.push({r,k,n:(io.q&&io.q[k])||1})); }); const {pages}=paginasEtq(items);
+    const items=[]; sel.forEach(r=>{ const io=idsOf(r); keysSel(r).forEach(k=>items.push({r,k,n:(io.q&&io.q[k])||1})); }); if(!items.length) return; const {pages}=paginasEtq(items);
     const imp=etqImpressas(); sel.forEach(r=>imp.add(r.id)); LS.set("etqPrint",JSON.stringify([...imp].slice(-2000)));
     m.close(); imprimirEtq(pages,ori); };
 }
