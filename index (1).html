@@ -255,7 +255,7 @@ td>.rowacts{min-width:172px}
 .obsc{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;max-width:520px}
 .thu{font-size:10.5px;font-weight:600;color:var(--dim);text-transform:none;letter-spacing:0}
 .na-rows input{min-height:40px}
-.na-rows .na_id{width:120px}.na-rows .na_n{width:76px}.na-rows .na_kg{width:110px}.na-rows .na_emb{width:160px;min-height:40px}.na-rows .na_kg.auto{background:var(--sunk);color:var(--muted);border-style:dashed;cursor:default}
+.na-rows .na_id{width:120px}.na-rows .na_n{width:76px}.na-rows .na_kg{width:110px}.na-rows .na_emb{width:160px;min-height:40px}.na-rows .na_fab{width:150px;min-height:40px}.na-rows .na_kg.auto{background:var(--sunk);color:var(--muted);border-style:dashed;cursor:default}
 .frbal{background:var(--sunk);border-radius:10px;padding:10px 14px;font-size:13.5px;display:flex;gap:6px 18px;flex-wrap:wrap}.frbal b{font-family:var(--mono)}
 .fropen{border:1px solid var(--warn);border-radius:10px;padding:10px 12px;display:flex;gap:8px 12px;flex-wrap:wrap;align-items:center;background:color-mix(in srgb,var(--warn) 8%,transparent)}
 @media (max-width:600px){.na-rows td,.na-rows th{padding:6px 4px}.na-rows .na_id{width:84px}.na-rows .na_n{width:54px}.na-rows .na_kg{width:86px}.na-rows .na_emb{width:108px;padding-left:6px;padding-right:2px;font-size:13px}.na-rows input{padding-left:8px;padding-right:8px}.na-rows .na_rm{padding:0 8px;min-height:40px}}
@@ -263,7 +263,8 @@ td>.rowacts{min-width:172px}
 .na-rows thead tr{padding-bottom:0}.na-rows td,.na-rows th{display:block;padding:0!important;border:0!important}
 .na-rows tr>:nth-child(1){grid-area:id}.na-rows tr>:nth-child(2){grid-area:emb}.na-rows tr>:nth-child(3){grid-area:n}.na-rows tr>:nth-child(4){grid-area:kg}.na-rows tr>:nth-child(5){grid-area:rm}
 .na-rows thead th:nth-child(2){display:none}.na-rows tbody tr{border-top:1px solid var(--line)}
-.na-rows .na_id,.na-rows .na_n,.na-rows .na_kg,.na-rows .na_emb{width:100%!important}.na-rows .na_emb{font-size:14px}}
+.na-rows .na_id,.na-rows .na_n,.na-rows .na_kg,.na-rows .na_emb{width:100%!important}.na-rows .na_emb{font-size:14px}
+.na-rows.fab thead tr,.na-rows.fab tbody tr{grid-template-areas:"id n kg rm" "emb emb emb rm" "fab fab fab rm"}.na-rows.fab tr>:nth-child(5){grid-area:fab}.na-rows.fab tr>:nth-child(6){grid-area:rm}.na-rows.fab thead th:nth-child(5){display:none}.na-rows .na_fab{width:100%!important}}
 .na-tot{display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:8px}
 .fieldbox{min-height:44px;padding:10px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--sunk);font-weight:700;line-height:1.35}
 .lotsug{border:1px solid var(--line2);border-radius:12px;background:var(--surface);max-height:300px;overflow-y:auto;margin-top:-6px}
@@ -274,6 +275,15 @@ td>.rowacts{min-width:172px}
 /* ---------- Local de armazenamento ---------- */
 .linkbtn{background:none;border:0;padding:2px 0;color:inherit;font:inherit;cursor:pointer;text-align:left;text-decoration:underline dotted;text-decoration-color:var(--dim);text-underline-offset:3px}
 .linkbtn:hover{color:var(--accent)}
+.elrow{padding:10px 12px;border-top:1px solid var(--line)}.elrow:first-child{border-top:0}
+.elhead{display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:13.5px}
+.elids{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0 28px}
+.elid{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border:1px solid var(--line2);border-radius:999px;background:var(--surface);font-family:var(--mono);font-size:12.5px;cursor:pointer;user-select:none}
+.elhead input{width:18px!important;height:18px;min-height:0!important;flex:none;margin:1px 0 0;padding:0;accent-color:var(--acc,auto)}
+.elid input{margin:0;width:15px!important;height:15px;min-height:0!important;padding:0;flex:none}
+.elid.off{opacity:.55;background:transparent;text-decoration:line-through}
+.elid .q{font-family:var(--sans,inherit);font-size:11px;color:var(--muted)}
+.elhint{font-size:12px;color:var(--muted);margin:6px 0 0 28px}
 .lchkbox{max-height:280px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;background:var(--sunk)}
 .lchk{display:flex;align-items:center;gap:10px;padding:9px 12px;border-top:1px solid var(--line);cursor:pointer;font-size:13.5px}
 .lchk:first-child{border-top:0}
@@ -315,7 +325,17 @@ td>.rowacts{min-width:172px}
 .ptabs::-webkit-scrollbar{display:none}
 .ptab{flex:0 0 auto;min-height:44px;padding:0 18px;border-radius:12px;background:var(--sunk);border:1px solid var(--line);color:var(--muted);font:600 15px var(--body);cursor:pointer;white-space:nowrap}
 .ptab[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.mobq{display:none;gap:10px;margin-bottom:14px}
+.mobq{display:none;gap:10px;margin-bottom:14px;flex-wrap:wrap}.mobq>.btn{flex:1}.mobq .mobqr{flex-basis:100%;min-height:52px;font-size:16px}
+.qri{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;vertical-align:-5px;margin-right:4px}
+.qrbox{position:relative;width:100%;aspect-ratio:3/4;max-height:62vh;background:#000;border-radius:14px;overflow:hidden}
+.qrbox video{width:100%;height:100%;object-fit:cover;display:block}
+.qrbox .qrmira{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.qrbox .qrmira i{width:62%;aspect-ratio:1;border-radius:18px;box-shadow:0 0 0 9999px rgba(0,0,0,.42);outline:3px solid rgba(255,255,255,.9);outline-offset:-3px}
+.qrbox .qrmira i.ok{outline-color:#3ad07a}
+.qrbox .qrline{position:absolute;left:19%;right:19%;height:2px;background:#ff4d6d;box-shadow:0 0 10px #ff4d6d;top:30%;animation:qrl 2s ease-in-out infinite alternate}
+@keyframes qrl{to{top:68%}}
+@media (prefers-reduced-motion:reduce){.qrbox .qrline{animation:none;top:50%}}
+.qrmsg{min-height:22px;margin-top:8px;text-align:center}
 .mlist{display:flex;flex-direction:column;gap:12px}
 .mcard{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--c,var(--accent));border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-width:0}
 .mrow{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;min-width:0}
@@ -377,7 +397,7 @@ td>.rowacts{min-width:172px}
   .tb-row{min-height:68px}
   #tbTitle{font-size:28px;font-weight:800;letter-spacing:-.02em}
   .tb-title .brand-mark,.tb-name span{display:none}
-  .actions #btnExport,.actions #btnRetirar,.actions #btnNova,.actions .iconbtn{display:none}
+  .actions #btnQr,.actions #btnExport,.actions #btnRetirar,.actions #btnNova,.actions .iconbtn{display:none}
   .actions{gap:4px}
   .ibtn{display:grid}
   .ptabs{display:flex}
@@ -742,12 +762,14 @@ td>.rowacts{min-width:172px}
         <div class="tb-title"><div class="brand-mark" aria-hidden="true">AP</div><div class="tb-name"><b id="tbTitle">Painel</b><span id="tbSub">Amostras de Produto Acabado</span></div></div>
         <div class="actions">
           <button class="btn iconbtn mobonly" id="btnSkin" title="Trocar tema" aria-label="Trocar tema" style="font-size:18px">◐</button>
+          <button class="ibtn" id="ibQr" title="Ler QR code" aria-label="Ler QR code"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3"/><path d="M16 4h3a1 1 0 0 1 1 1v3"/><path d="M20 16v3a1 1 0 0 1-1 1h-3"/><path d="M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 12h8"/></svg></button>
           <button class="ibtn" id="ibExport" title="Exportar Excel ou PDF" aria-label="Exportar Excel ou PDF"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 21h16"/></svg></button>
           <button class="ibtn" id="ibWa" title="Enviar alertas pelo WhatsApp" aria-label="Enviar alertas pelo WhatsApp"><svg viewBox="0 0 24 24"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 9.5c.3 2 2.5 4.2 4.6 4.6l1.2-1.2 1.7.8c-.3 1.2-1.3 1.8-2.4 1.6-3.2-.6-5.4-2.9-6-6-.2-1.1.4-2.1 1.6-2.4l.8 1.7z" style="stroke-width:1.2"/></svg></button>
           <button class="ibtn" id="ibBell" title="Vencidas" aria-label="Ver vencidas"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="count cntVenc" hidden>0</span></button>
           <button class="ibtn" id="ibSkin" title="Trocar tema" aria-label="Trocar tema"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" style="fill:currentColor"/></svg></button>
           <button class="ibtn" id="ibSair" title="Sair" aria-label="Sair" hidden><svg viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></svg></button>
           <button class="btn iconbtn mobonly" id="btnSair2" title="Sair" aria-label="Sair" hidden style="font-size:16px">⏻</button>
+          <button class="btn" id="btnQr" title="Ler o QR code da etiqueta com a câmera">▣ <span class="lbl">Ler QR</span></button>
           <button class="btn" id="btnExport" title="Exportar relatório em Excel ou PDF">⭳ <span class="lbl">Exportar</span></button>
           <button class="btn" id="btnRetirar" title="Registrar retirada">− <span class="lbl">Registrar retirada</span></button>
           <button class="btn primary" id="btnNova" title="Nova amostra">+ <span class="lbl">Nova amostra</span></button>
@@ -822,6 +844,13 @@ const CODIGOS_PLANILHA = {"Polpa de Acerola Madura NFC Asséptica": "31088", "Po
 /* Nomes em inglês e registros da planilha "NÚMEROS DOS REGISTROS NO MAPA - Att. 08.18" */
 const NOMES_MAPA = {"Polpa de Acerola Verde Orgânica NFC Congelada": ["Organic Green Acerola Pulp NFC Frozen", "CE 001014-6.000008"], "Polpa de Acerola Madura Orgânica NFC Congelada": ["Organic Red Acerola Pulp NFC Frozen", "CE 001014-6.000009"], "Polpa de Acerola Madura NFC Congelada": ["Red Acerola Pulp NFC Frozen", "CE 001014-6.000041"], "Polpa de Goiaba Orgânica NFC Congelada": ["Organic Guava Pulp NFC Frozen", "CE 001014-6.000010"], "Polpa de Goiaba Orgânica NFC Asséptica": ["Organic Guava Pulp NFC Aseptic", "CE 001014-6.000010"], "Polpa de Melancia Orgânica NFC": ["Organic Watermelon Pulp NFC Frozen", "CE 001014-6.000012"], "Suco Acerola Verde Orgânico 50 °Brix Cloudy Congelado": ["Organic Green Acerola 50 °Brix Cloudy Frozen", "CE 001014-6.000013"], "Suco de Acerola Verde 50 °Brix Cloudy Congelado": ["Green Acerola Juice 50 °Brix Cloudy Frozen", "CE 001014-6.000034"], "Suco Acerola Vermelha Orgânico 65° Brix Cloudy Congelado": ["Organic Red Acerola 65 °Brix Cloudy Frozen", "CE 001014-6.000014"], "Suco Acerola Vermelha 65 °Brix Cloudy Congelado": ["Red Acerola 65 °Brix Cloudy Frozen", "CE 001014-6.000044"], "Suco Acerola Verde Orgânico 50 °Brix UF Congelado": ["Organic Green Acerola 50 °Brix UF Frozen", "CE 001014-6.000015"], "Suco Concentrado de Acerola": ["Acerola Fruit Juice Concentrate", "CE 001014-6.000026"], "Suco Acerola Madura Orgânico 65 °Brix UF Congelado": ["Organic Red Acerola 65 °Brix UF Frozen", "CE 001014-6.000016"], "Suco Concentrado de Acerola Madura 65 °B UF": ["Red Fruit Juice Concentrated 65 °B UF", "CE 001014-6.000030"], "Polpa de Mamão Vermelha Orgânica NFC Congelada": ["Organic Red Papaya Pulp NFC Frozen", "CE 001014-6.000017"], "Polpa de Mamão Vermelha Orgânica NFC Asséptica": ["Organic Red Papaya Pulp NFC Aseptic", "CE 001014-6.000017"], "Polpa de Mamão Vermelha NFC Asséptica": ["Red Papaya Pulp NFC Aseptic", "CE 001014-6.000042"], "Suco Concentrado Mamão Orgânico 25 °Brix Congelado": ["Organic Red Papaya 25 °Brix Concentrated Frozen", "CE 001014-6.000019"], "Suco Concentrado Mamão Orgânico 25 °Brix Asséptico": ["Organic Red Papaya 25 °Brix Concentrated Aseptic", "CE 001014-6.000019"], "Suco Concentrado Mamão 25 °Brix Asséptico": ["Red Papaya 25 °Brix Concentrated Aseptic", "CE 001014-6.000043"], "Suco Concentrado Goiaba Orgânico 20 °Brix Congelado": ["Organic Pink Guava 20 °Brix Concentrate Frozen", "CE 001014-6.000020"], "Suco Concentrado Goiaba Orgânico 20 °Brix Asséptico": ["Organic Pink Guava 20 °Brix Concentrate Aseptic", "CE 001014-6.000020"], "Suco Tropical de Acerola Verde Orgânico Congelado": ["Organic Green Acerola Tropical Juice Frozen", "CE 001014-6.000021"], "Suco Acerola Verde Orgânico UF congelado": ["Organic Green Acerola UF Frozen", "CE 001014-6.000023"], "Suco Concentrado Clarificado de Acerola Madura Orgânico 30 °Brix": ["Organic Red Acerola 30 °Brix Cloudy Frozen", "CE 001014-6.000024"], "Suco Acerola Madura Orgânico 30 °Brix UF Congelado": ["Organic Red Acerola 30 °Brix UF Frozen", "CE 001014-6.000025"], "Suco de Acerola Madura Orgânico 30 °Brix Congelado": ["Organic Red Acerola 30 °Brix Frozen", "CE 001014-6.000027"], "Suco Concentrado Acerola Madura 30 °B": ["Red Fruit Juice Concentrated 30 °B", "CE 001014-6.000031"], "Suco de Acerola Madura Orgânico 20 °Brix Congelado": ["Organic Red Acerola 20 °Brix Frozen", "CE 001014-6.000028"], "Suco Concentrado Acerola Madura 20 °B": ["Red Fruit Juice Concentrated 20 °B", "CE 001014-6.000032"], "Suco Acerola Verde Concentrado 50 °Brix UF": ["Green Acerola Concentrated 50 °Brix UF", "CE 001014-6.000029"], "Suco Acerola Verde Orgânico 20 °Brix Cloudy Congelado": ["Organic Green Acerola 20 °Brix Cloudy Frozen", "CE 001014-6.000033"], "Suco Acerola Verde Orgânico 20 °Brix Congelado": ["Organic Green Acerola 20 °Brix Frozen", "CE 001014-6.000035"], "Suco Acerola Verde Orgânico 65 °Brix UF Congelado": ["Organic Green Acerola 65 °Brix UF Frozen", "CE 001014-6.000036"], "Suco Acerola Verde 65 °Brix UF Congelado": ["Green Acerola 65 °Brix UF Frozen", "CE 001014-6.000037"], "Suco de Acerola Madura Orgânico 30 °Brix Congelado (100% Org)": ["Organic Red Acerola 30 °Brix Frozen", "CE 001014-6.000038"], "Suco Concentrado Acerola Verde Orgânico 50 °Brix UF A. Congelado": ["Organic Green Acerola 50 °Brix UF A. Frozen", "CE 001014-6.000039"], "Suco Concentrado Acerola Verde 50 °Brix UF A. Congelado": ["Green Acerola 50 °Brix UF A. Frozen", "CE 001014-6.000040"], "Polpa de Acerola Madura Orgânica NFC Asséptica": ["Organic Red Acerola Pulp NFC Aseptic", "CE 001014-6.000045"], "Polpa de Acerola Madura NFC Asséptica": ["Red Acerola Pulp NFC Aseptic", "CE 001014-6.000046"]};
 const nkey=s=>norm(s).replace(/[\s°º.]/g,"");
+/* nome em inglês (do cadastro ou da tabela MAPA) → nome comercial do cadastro */
+function ptDe(nome){ const v=String(nome??"").trim(); if(!v) return v; const P=PRODS();
+  if(P.some(p=>norm(p.nome)===norm(v))) return (P.find(p=>norm(p.nome)===norm(v))).nome;
+  const k=nkey(v); const c=P.filter(p=>nkey(p.nomeEn||enTab(p.nome)||"")===k); if(c.length===1) return c[0].nome;
+  if(!c.length){ const t=Object.keys(NOMES_MAPA).filter(x=>nkey(NOMES_MAPA[x][0])===k); if(t.length===1) return t[0]; }
+  return v; }
+let _NM=null; const enTab=nome=>{ if(!_NM){ _NM={}; for(const k in NOMES_MAPA) _NM[nkey(k)]=NOMES_MAPA[k]; } const t=_NM[nkey(nome)]; return t?t[0]:""; };
 function nomesPendentes(){
   const T={}; for(const k in NOMES_MAPA) T[nkey(k)]=NOMES_MAPA[k];
   const out=[];
@@ -832,6 +861,34 @@ function nomesPendentes(){
   const semTab=PRODS().filter(p=>!T[nkey(p.nome)]).map(p=>p.nome);
   const lotes=S.amostras.filter(a=>{ const c=out.find(x=>x.mapa&&norm(x.nome)===norm(a.produto)); return c&&a.mapa&&a.mapa!==c.mapa; }).map(a=>({id:a.id,mapa:out.find(x=>norm(x.nome)===norm(a.produto)).mapa}));
   return {out,semTab,lotes};
+}
+/* Lotes gravados com o nome em inglês (ex.: atualização por planilha com nomes em inglês) */
+function lotesIngles(){
+  const out=[];
+  S.amostras.forEach(a=>{ const pt=ptDe(a.produto); if(norm(pt)===norm(a.produto)) return;
+    const gemeo=S.amostras.find(x=>x.id!==a.id&&norm(x.produto)===norm(pt)&&norm(x.lote)===norm(a.lote)&&x.tipo!==undefined);
+    const mv=S.movs.filter(m=>m.amostraId===a.id);
+    const soImport=mv.every(m=>m.motivo==="Cadastro inicial"||m.motivo==="Atualização pela planilha de controle");
+    out.push({a,pt,gemeo,mv,acao:gemeo&&soImport?"excluir":"renomear"}); });
+  return out;
+}
+function formLotesIngles(){
+  const L=lotesIngles(); if(!L.length){ toast("Nenhum lote com nome em inglês."); return; }
+  const nx=L.filter(x=>x.acao==="excluir").length, nr=L.length-nx;
+  const body=`<p class="sub full" style="margin-top:0">Estes lotes foram gravados com o nome do produto em inglês, por isso o app não reconheceu que já existiam. <b>Duplicados</b> (o mesmo lote já existe com o nome em português e só tem lançamentos da planilha) são excluídos. Os demais passam a usar o nome comercial do cadastro, com registro MAPA e código.</p>
+  <div class="tablebox full" style="max-height:420px;overflow:auto"><table><thead><tr><th>Lote</th><th>Gravado como</th><th>Fica como</th><th>Saldo</th><th>O que acontece</th></tr></thead><tbody>${L.map(x=>{ const r=rows().find(y=>y.id===x.a.id)||{}; const g=x.gemeo&&rows().find(y=>y.id===x.gemeo.id);
+    return `<tr><td class="mono">${esc(x.a.lote)}</td><td>${esc(x.a.produto)}</td><td>${esc(x.pt)}</td><td class="mono">${nf(r.saldo||0)}</td><td>${x.acao==="excluir"?`<b>Excluir duplicado</b><div class="sub">já existe com saldo ${nf(g?g.saldo:0)}</div>`:`Corrigir o nome${x.gemeo?`<div class="sub">tem lançamentos feitos à mão; confira o outro lote ${esc(x.a.lote)}</div>`:""}`}</td></tr>`; }).join("")}</tbody></table></div>
+  <p class="sub full">Depois, envie de novo a planilha de controle em <b>Cadastros → Importar planilha</b>: o saldo dos lotes passa a ficar igual ao da planilha, agora reconhecendo os nomes em inglês.</p>`;
+  const m=modal("Lotes com nome em inglês",body,`<button type="button" class="btn" data-close>Cancelar</button><button type="submit" class="btn primary">Corrigir (${nx} excluir, ${nr} renomear)</button>`,true);
+  m.form.onsubmit=async e=>{ e.preventDefault(); m.form.querySelector("[type=submit]").disabled=true;
+    await guard(async()=>{
+      for(const x of L){
+        if(x.acao==="excluir"){ await store.deleteAmostra(x.a.id); continue; }
+        await store.updateAmostra(x.a.id,{produto:x.pt,mapa:x.a.mapa||mapaDe(x.pt),codigo:x.a.codigo||codigoDe(x.pt)});
+        for(const mv of x.mv){ if(db) await db.collection("movs").doc(mv.id).update({produto:x.pt}); else mv.produto=x.pt; }
+      }
+    },"Lotes corrigidos");
+    m.close(); refresh(true); };
 }
 function formNomesMapa(){
   const {out,semTab,lotes}=nomesPendentes();
@@ -904,7 +961,7 @@ function saidasAll(){
 /* IDs (posições) em estoque de cada lote: campo do próprio lote, ou o levantamento importado da planilha */
 function idsOf(a){
   if(!a) return {ids:[],q:{},conf:"",kg:{},emb:{}};
-  if(Array.isArray(a.ids)) return {ids:a.ids,q:a.idsQ||{},conf:a.idsConf||"",kg:a.idsKg||{},emb:a.idsEmb||{}};
+  if(Array.isArray(a.ids)) return {ids:a.ids,q:a.idsQ||{},conf:a.idsConf||"",kg:a.idsKg||{},emb:a.idsEmb||{},fab:a.idsFab||{}};
   const m=S.stkIds[a.id]; return m?{ids:m.ids||[],q:m.q||{},conf:m.conf||"",kg:S.stkKg[a.id]||{},emb:{}}:{ids:[],q:{},conf:"",kg:{},emb:{}};
 }
 const kgOf = a=>{ const io=idsOf(a); return io.ids.reduce((s,i)=>s+(Number(io.kg[i])||0),0); };
@@ -935,35 +992,36 @@ function entrarLinhas(st,L){
     if(st.ids.includes(k)){ st.q[k]=((st.q[k])||1)+n; st.kg[k]=r3((Number(st.kg[k])||0)+kg); if(!st.kg[k]) delete st.kg[k]; }
     else { st.ids.push(k); if(n>1) st.q[k]=n; if(kg) st.kg[k]=r3(kg); }
     if(!(st.q[k]>1)) delete st.q[k];
-    if(x.emb) st.emb[k]=x.emb; else delete st.emb[k]; }
+    if(x.emb) st.emb[k]=x.emb; else delete st.emb[k];
+    if(x.fab){ st.fab=st.fab||{}; st.fab[k]=x.fab; } }
   return st;
 }
 /* resultado do "plano" de um lançamento sobre os IDs do lote (sem gravar) */
 function aplicarPlano(io,m){
-  const P=m.plano||{}; const st={ids:[...io.ids],q:{...io.q},kg:{...io.kg},emb:{...(io.emb||{})}}; let changed=false;
+  const P=m.plano||{}; const st={ids:[...io.ids],q:{...io.q},kg:{...io.kg},emb:{...(io.emb||{})},fab:{...(io.fab||{})}}; let changed=false;
   const un=i=>(io.q&&io.q[i])||1; const ku=i=>(Number(io.kg[i])||0)/un(i);
   if(m.tipo==="entrada"){ if(P.rows&&P.rows.length){ entrarLinhas(st,P.rows); changed=true; }
     else for(const i of (P.typed||[])){ if(!st.ids.includes(i)) st.ids.push(i); if(P.ku) st.kg[i]=P.ku; changed=true; } }
   else { const sel=P.sel||{}; const keys=Object.keys(sel).filter(i=>io.ids.includes(i)); const est=keys.reduce((s,i)=>s+ku(i)*Math.min(un(i),sel[i]),0);
     for(const i of keys){ const n=Math.min(un(i),Number(sel[i])||0), k0=Number(st.kg[i])||0;
       const share=P.kgVal!=null?(est>0?P.kgVal*(ku(i)*n)/est:P.kgVal/keys.length):ku(i)*n;
-      if(n>=un(i)){ st.ids=st.ids.filter(x=>x!==i); delete st.q[i]; delete st.kg[i]; delete st.emb[i]; }
+      if(n>=un(i)){ st.ids=st.ids.filter(x=>x!==i); delete st.q[i]; delete st.kg[i]; delete st.emb[i]; delete st.fab[i]; }
       else { const rest=un(i)-n; if(rest>1) st.q[i]=rest; else delete st.q[i]; st.kg[i]=Math.max(0,r3(k0-share)); }
       changed=true; } }
   return changed?st:null;
 }
-const patchIds=(st,conf,data)=>({ids:st.ids,idsQ:st.q,idsKg:st.kg,idsEmb:st.emb,idsConf:conf||"",atualizadoEm:data||hoje()});
+const patchIds=(st,conf,data)=>({ids:st.ids,idsQ:st.q,idsKg:st.kg,idsEmb:st.emb,...(st.fab?{idsFab:Object.fromEntries(Object.entries(st.fab).filter(([k])=>st.ids.includes(k)))}:{}),idsConf:conf||"",atualizadoEm:data||hoje()});
 /* fracionamentos (saco aberto no laboratório) cujos frascos ainda não voltaram */
 function fracAbertos(aid){ return S.movs.filter(m=>(!aid||m.amostraId===aid)&&m.fracId&&m.tipo!=="entrada"&&m.status!=="recusada"&&!m.fracFechado&&!S.movs.some(e=>e.tipo==="entrada"&&e.fracId===m.fracId&&e.status!=="recusada")).sort((a,b)=>String(b.data).localeCompare(String(a.data))); }
-const rowsHead=()=>`<thead><tr><th>ID</th><th>Embalagem</th><th class="num">Volumes<br><span class="thu">un</span></th><th class="num">Peso total<br><span class="thu">kg</span></th><th></th></tr></thead>`;
-const rowsBox=(pfx,add)=>`<div class="tablebox"><table class="na-rows">${rowsHead()}<tbody id="${pfx}_rows"></tbody></table></div><div class="sub" style="margin-top:4px">Frascos e outras embalagens com o peso no nome: digite só os volumes, o peso total é calculado. Saco valvulado: digite o peso.</div><div class="na-tot"><button type="button" class="btn sm" id="${pfx}_add">${add}</button><div class="sub" id="${pfx}_sum"></div></div>`;
+const rowsHead=fab=>`<thead><tr><th>ID</th><th>Embalagem</th><th class="num">Volumes<br><span class="thu">un</span></th><th class="num">Peso total<br><span class="thu">kg</span></th>${fab?`<th>Data de envase</th>`:""}<th></th></tr></thead>`;
+const rowsBox=(pfx,add,fab)=>`<div class="tablebox"><table class="na-rows${fab?" fab":""}">${rowsHead(fab)}<tbody id="${pfx}_rows"></tbody></table></div><div class="sub" style="margin-top:4px">Frascos e outras embalagens com o peso no nome: digite só os volumes, o peso total é calculado. Saco valvulado: digite o peso.</div><div class="na-tot"><button type="button" class="btn sm" id="${pfx}_add">${add}</button><div class="sub" id="${pfx}_sum"></div></div>`;
 /* editor de linhas ID · embalagem · volumes · peso (cadastro, entrada e fracionamento) */
 /* peso de uma embalagem pelo nome (ex.: "Frasco 0,250 kg" → 0,25; "Frasco 350 g" → 0,35). Saco valvulado não tem: peso digitado. */
 const embKg=e=>{ const m=String(e||"").match(/(\d+(?:[.,]\d+)?)\s*(kg|g)\b/i); if(!m) return 0; const v=parseFloat(m[1].replace(",",".")); return m[2].toLowerCase()==="g"?v/1000:v; };
 function rowEditor(root,pfx,o){
   o=o||{}; const L=[{id:o.id0||"",emb:o.emb0||"",n:1,kg:""}]; let ready=false;
   const tb=root.querySelector(`#${pfx}_rows`), sum=root.querySelector(`#${pfx}_sum`), add=root.querySelector(`#${pfx}_add`);
-  const blank=()=>({id:"",emb:(L.length?L[L.length-1].emb:o.emb0)||"",n:1,kg:""});
+  const blank=()=>({id:"",emb:(L.length?L[L.length-1].emb:o.emb0)||"",n:1,kg:"",fab:L.length?L[L.length-1].fab||"":""});
   const tot=()=>{ const ok=L.filter(x=>x.id); return {n:ok.reduce((s,x)=>s+(Number(x.n)||0),0),kg:r3(ok.reduce((s,x)=>s+(parseKg(String(x.kg))||0),0))}; };
   const showSum=()=>{ const t=tot(); if(sum) sum.innerHTML=`${o.sumLabel||"Quantidade"}: <b>${t.n}</b> ${esc((o.un&&o.un())||"un")} · peso total <b>${fkg(t.kg)}</b> kg`; if(o.onChange&&ready) o.onChange(t); };
   const auto=x=>embKg(x.emb)>0;
@@ -972,11 +1030,12 @@ function rowEditor(root,pfx,o){
       <td><select class="na_emb" data-k="${k}" aria-label="Embalagem da amostra ${k+1}">${embOpts(x.emb)}</select></td>
       <td class="num"><input class="na_n" data-k="${k}" type="number" min="1" step="1" value="${x.n}" aria-label="Volumes da amostra ${k+1}" style="text-align:right"></td>
       <td class="num"><input class="na_kg${auto(x)?" auto":""}" data-k="${k}" inputmode="decimal" value="${esc(x.kg==null?"":String(x.kg))}" placeholder="${auto(x)?"automático":"digite"}"${auto(x)?` readonly tabindex="-1" title="Calculado: ${x.n||0} × ${fkg(embKg(x.emb))} kg (${esc(x.emb)})"`:""} aria-label="Peso total da amostra ${k+1} em kg${auto(x)?", calculado":""}" style="text-align:right;font-family:var(--mono)"></td>
-      <td><button type="button" class="btn sm na_rm" data-k="${k}" aria-label="Remover linha ${k+1}"${L.length===1?" disabled":""}>×</button></td></tr>`).join("");
+      ${o.fab?`<td><input class="na_fab" type="date" data-k="${k}" value="${esc(x.fab||o.fab()||"")}" aria-label="Data de envase da amostra ${k+1}" title="Data de envase deste ID (quando o envase passa de um dia para outro)"></td>`:""}<td><button type="button" class="btn sm na_rm" data-k="${k}" aria-label="Remover linha ${k+1}"${L.length===1?" disabled":""}>×</button></td></tr>`).join("");
     showSum(); if(fk!=null){ const f=tb.querySelector(`${fsel||".na_id"}[data-k="${fk}"]`); if(f) f.focus(); } };
   const embDe=t=>{ const n=norm(t); return EMB().find(x=>norm(x)===n)||t; };
   add.onclick=()=>{ L.push(blank()); draw(L.length-1); };
   tb.addEventListener("input",ev=>{ const t=ev.target, k=+t.dataset.k; if(!L[k]) return;
+    if(t.classList.contains("na_fab")){ L[k].fab=t.value; return; }
     if(t.classList.contains("na_id")) L[k].id=t.value.trim().toUpperCase(); else if(t.classList.contains("na_n")){ L[k].n=parseInt(t.value)||0; if(auto(L[k])){ fix(L[k]); const kc=tb.querySelector(`.na_kg[data-k="${k}"]`); if(kc){ kc.value=L[k].kg; kc.title=`Calculado: ${L[k].n||0} × ${fkg(embKg(L[k].emb))} kg (${L[k].emb})`; } } } else if(t.classList.contains("na_kg")) L[k].kg=t.value; showSum(); });
   tb.addEventListener("change",ev=>{ const t=ev.target, k=+t.dataset.k; if(t.classList.contains("na_emb")&&L[k]){ const era=auto(L[k]); L[k].emb=t.value; if(era&&!auto(L[k])) L[k].kg=""; draw(k,auto(L[k])?".na_n":".na_kg"); } });
   tb.addEventListener("click",ev=>{ const b=ev.target.closest(".na_rm"); if(!b) return; ev.preventDefault(); L.splice(+b.dataset.k,1); if(!L.length) L.push(blank()); draw(); });
@@ -998,7 +1057,8 @@ function rowEditor(root,pfx,o){
     for(const [k,x] of V.entries()){ if(!x.id) return {err:`A linha ${k+1} tem peso mas não tem ID.`}; if(!(x.n>=1)) return {err:`O ID ${x.id} precisa de pelo menos 1 volume.`};
       const ch=x.id+"|"+(x.emb||""); if(seen[ch]) return {err:`O ID ${x.id}${x.emb?` em ${x.emb}`:""} aparece mais de uma vez. Junte os volumes numa linha só.`}; seen[ch]=1;
       const kg=String(x.kg).trim()?parseKg(String(x.kg)):0; if(String(x.kg).trim()&&!(kg>0)) return {err:`O peso do ID ${x.id} não é um número válido.`};
-      out.push({id:x.id,emb:x.emb||"",n:x.n,kg:r3(kg||0)}); }
+      const fb=o.fab&&x.fab&&x.fab!==o.fab()?x.fab:"";
+      out.push({id:x.id,emb:x.emb||"",n:x.n,kg:r3(kg||0),...(fb?{fab:fb}:{})}); }
     return {rows:out,semPeso:out.filter(x=>!x.kg).map(x=>x.id)}; };
   draw(); ready=true;
   return {L,draw,tot,validate};
@@ -1011,10 +1071,11 @@ const MV_LABEL = {entrada:"Entrada",saida:"Retirada",descarte:"Descarte",ajuste:
 /* ======================= Persistência ======================= */
 const store = {
   async addAmostra(a, qtd, resp, data){
+    { const pt=ptDe(a.produto); if(pt!==a.produto) a={...a,produto:pt,mapa:a.mapa||mapaDe(pt),codigo:a.codigo||codigoDe(pt)}; }
     const id=uid(); const doc={...a, criadoEm:new Date().toISOString(), atualizadoEm:data||hoje(), descartada:false};
     if(db){ await db.collection("amostras").doc(id).set(doc); }
     else { S.amostras.push({id,...doc}); }
-    if(qtd>0) await store.addMov({amostraId:id, produto:a.produto, lote:a.lote, tipo:"entrada", qtd, data:data||hoje(), motivo:"Cadastro inicial", destino:"", responsavel:resp||a.responsavel||"", obs:a.obs||""}, true);
+    if(qtd>0) await store.addMov({amostraId:id, produto:a.produto, lote:a.lote, tipo:"entrada", qtd, data:data||hoje(), motivo:"Cadastro inicial", destino:"", responsavel:resp||a.responsavel||"", obs:a.obs||"", ...(a.status?{status:a.status}:{})}, true);
     else if(!db) refresh();
     return id;
   },
@@ -1077,6 +1138,8 @@ document.getElementById("skinSel").addEventListener("change",e=>applySkin(e.targ
 document.getElementById("ibSkin").addEventListener("click",()=>document.getElementById("btnSkin").click());
 document.getElementById("ibBell").addEventListener("click",()=>{ setTab("vencidas"); window.scrollTo(0,0); });
 document.getElementById("ibWa").addEventListener("click",()=>formWA());
+document.getElementById("ibQr").addEventListener("click",()=>lerQR());
+document.getElementById("btnQr").addEventListener("click",()=>lerQR());
 document.getElementById("ibExport").addEventListener("click",()=>exportMenu());
 document.getElementById("ibSair").addEventListener("click",()=>sairApp());
 window.matchMedia("(max-width:859px)").addEventListener("change",()=>render());
@@ -1146,7 +1209,7 @@ function mudarLocal(ids){
     if(!resp){ err.textContent="Selecione o responsável. Se o nome não está na lista, cadastre em Cadastros → Analistas."; return; }
     const de=single?(r0.local||""):(deSel?deSel.value:"");
     if(norm(para)===norm(de)){ err.textContent="O novo local é igual ao atual."; return; }
-    LS.set("resp",resp); m.close();
+    LS.set("resp:"+(S.myId||""),resp); m.close();
     const nomeLocal=locs.find(l=>norm(l)===norm(para))||para;
     let n=0;
     const ok=await guard(async()=>{ for(const id of alvo){ const a=S.amostras.find(x=>x.id===id); if(!a) continue;
@@ -1163,6 +1226,9 @@ const CONF_LABEL={todos:"Todas as entradas, retiradas e descartes (confirmação
 function precisaConfirmar(tipo){ if(S.mode!=="db") return false; if(!["entrada","saida","descarte"].includes(tipo)) return false;
   const c=S.cfg.confirmacao||"todos"; if(c==="off") return false; if(c==="operador") return S.role!=="total"; return true; }
 function pendencias(){ const o={}; for(const m of S.movs){ if(m.status!=="pendente") continue; const x=o[m.amostraId]=o[m.amostraId]||{in:0,out:0}; if(m.tipo==="entrada") x.in+=Number(m.qtd)||0; else x.out+=Number(m.qtd)||0; } return o; }
+/* volumes do cadastro inicial ainda aguardando confirmação (permitem fracionar antes da confirmação) */
+function pendCad(id){ return S.movs.filter(m=>m.amostraId===id&&m.status==="pendente"&&m.tipo==="entrada"&&m.motivo==="Cadastro inicial").reduce((s,m)=>s+(Number(m.qtd)||0),0); }
+const dispFrac=r=>(r.disp||0)+pendCad(r.id);
 function reservas(amostraId){ const r={}; for(const m of S.movs){ if(m.status!=="pendente"||m.amostraId!==amostraId||m.tipo==="entrada") continue; const sel=(m.plano&&m.plano.sel)||{}; for(const i in sel) r[i]=(r[i]||0)+(Number(sel[i])||0); } return r; }
 const podeConfirmar=m=>m&&m.status==="pendente"&&FULL()&&!S.readonly&&(m.por!==S.myId||S.isOwner);
 const meusPend=()=>S.movs.filter(m=>m.status==="pendente"&&m.por===S.myId);
@@ -1179,6 +1245,7 @@ async function aplicarMov(m,zerou){
 async function confirmarMov(id){
   const m=S.movs.find(x=>x.id===id); if(!podeConfirmar(m)){ toast("Você não pode confirmar este lançamento."); return; }
   const r=rows().find(x=>x.id===m.amostraId);
+  if(m.tipo!=="entrada"&&r&&Number(m.qtd)>r.saldo+1e-9&&pendCad(r.id)>0){ toast("Confirme primeiro o cadastro deste lote (Entrada · Cadastro inicial). Depois confirme este lançamento."); return; }
   if(m.tipo!=="entrada"&&r&&Number(m.qtd)>r.saldo+1e-9){ toast(`Saldo insuficiente: o lote tem ${nf(r.saldo)} confirmada(s). Recuse ou peça um ajuste.`); return; }
   const zerou=m.tipo==="descarte"&&r&&Number(m.qtd)>=r.saldo-1e-9;
   const patch={status:"confirmada",confirmadoPor:S.myId||"",confirmadoNome:S.myName||"",confirmadoEm:new Date().toISOString()};
@@ -1191,7 +1258,10 @@ function recusarMov(id){
     `<button type="button" class="btn" data-close>Voltar</button><button type="submit" class="btn danger">Recusar</button>`);
   md.form.onsubmit=async e=>{ e.preventDefault(); const mot=md.ov.querySelector("#rj_mot").value.trim(); if(!mot){ md.ov.querySelector("#rj_err").textContent="Escreva o motivo da recusa."; return; } md.close();
     const patch={status:"recusada",recusadoPor:S.myId||"",recusadoNome:S.myName||"",recusadoEm:new Date().toISOString(),recusaMotivo:mot};
-    await guard(async()=>{ if(db) await db.collection("movs").doc(id).update(patch); else { Object.assign(m,patch); refresh(); } },"Lançamento recusado"); };
+    const junto=m.motivo==="Cadastro inicial"?S.movs.filter(x=>x.id!==m.id&&x.amostraId===m.amostraId&&x.status==="pendente"&&(x.motivo==="Fracionamento"||x.motivo==="Retorno do fracionamento")):[];
+    await guard(async()=>{ if(db) await db.collection("movs").doc(id).update(patch); else { Object.assign(m,patch); }
+      for(const x of junto){ const p2={...patch,recusaMotivo:"Cadastro do lote recusado: "+mot}; if(db) await db.collection("movs").doc(x.id).update(p2); else Object.assign(x,p2); }
+      if(!db) refresh(); },junto.length?`Lançamento recusado (e ${junto.length} do fracionamento)`:"Lançamento recusado"); };
 }
 function cancelarMov(id){ const m=S.movs.find(x=>x.id===id); if(!m||m.status!=="pendente"||(m.por!==S.myId&&!FULL())) return;
   confirmar("Cancelar lançamento","O lançamento ainda não confirmado será apagado, junto com as fotos dele.","Cancelar lançamento",()=>guard(()=>store.deleteMov(id),"Lançamento cancelado")); }
@@ -1351,7 +1421,7 @@ const isMobile=()=>window.matchMedia("(max-width:859px)").matches;
 const ST_COLOR={aguard:"var(--warn)",ok:"var(--ok)",avencer:"var(--warn)",vencida:"var(--bad)",esgotada:"var(--idle)",descartada:"var(--idle)"};
 function ptabs(obj,key,list){ return `<div class="ptabs" role="group">${list.map(([v,l])=>`<button type="button" class="ptab" data-act="pt" data-o="${obj}" data-k="${key}" data-v="${v}" aria-pressed="${S[obj][key]===v}">${l}</button>`).join("")}</div>`; }
 function instalarCard(){ return INSTALL_EVT?`<div class="panel" style="flex-direction:row;align-items:center;gap:12px;flex-wrap:wrap"><img src="icones/icone-192.png" alt="" width="44" height="44" style="border-radius:10px"><div style="flex:1;min-width:180px"><b>Instale o app neste aparelho</b><div class="sub">Abre em tela cheia, com ícone próprio, como um aplicativo.</div></div><button class="btn primary" data-act="instalar">Instalar</button></div>`:""; }
-function mobQuick(){ return S.readonly?"":`<div class="mobq"><button class="btn primary" data-act="qnova">+ Nova amostra</button><button class="btn" data-act="qret">Registrar retirada</button></div>`; }
+function mobQuick(){ return S.readonly?"":`<div class="mobq"><button class="btn primary mobqr" data-act="qscan"><svg class="qri" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3"/><path d="M16 4h3a1 1 0 0 1 1 1v3"/><path d="M20 16v3a1 1 0 0 1-1 1h-3"/><path d="M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 12h8"/></svg> Ler QR code da etiqueta</button><button class="btn primary" data-act="qnova">+ Nova amostra</button><button class="btn" data-act="qret">Registrar retirada</button></div>`; }
 function diasTxt(r){ if(r.dias==null||r.descartada||r.saldo<=0) return ""; return r.dias<=0?`vencida há ${-r.dias} d`:`${r.dias} dias`; }
 function fracNota(r,ro){ const F=fracAbertos(r.id); if(!F.length) return ""; return `<div class="mmeta" style="color:var(--warn)">🧪 ${F.length===1?"Fracionamento":F.length+" fracionamentos"} aguardando os frascos${ro?"":` · <button type="button" class="linkbtn" data-act="fracret" data-id="${F[0].id}" style="color:inherit;text-decoration:underline">registrar frascos</button>`}</div>`; }
 function cardAmostra(r,ro){
@@ -1365,7 +1435,7 @@ function cardAmostra(r,ro){
     <div class="macts">
       ${!ro&&r.st==="vencida"&&r.saldo>0?`<button class="btn sm danger" data-act="descartar" data-id="${r.id}">Descartar</button>`:""}
       ${!ro&&r.saldo>0&&!r.descartada&&r.st!=="vencida"?`<button class="btn sm primary" data-act="retirar" data-id="${r.id}">Retirar</button>`:""}
-      ${!ro&&r.disp>0&&!r.descartada&&r.st!=="vencida"?`<button class="btn sm" data-act="frac" data-id="${r.id}">Fracionar</button>`:""}
+      ${!ro&&dispFrac(r)>0&&!r.descartada&&r.st!=="vencida"?`<button class="btn sm" data-act="frac" data-id="${r.id}">Fracionar</button>`:""}
       ${!ro&&!r.descartada?`<button class="btn sm" data-act="entrada" data-id="${r.id}">+ Entrada</button>`:""}
       ${FULL()&&!ro&&!r.descartada&&idsOf(r).conf?`<button class="btn sm" data-act="ajustar" data-id="${r.id}" style="color:var(--warn);border-color:var(--warn)">Conferir</button>`:""}
       <button class="btn sm" data-act="hist" data-id="${r.id}">Detalhes</button>
@@ -1505,7 +1575,7 @@ function dataEstoque(){
     <td class="nowrap">${!ro&&!r.descartada?`<button type="button" class="linkbtn" data-act="local" data-id="${r.id}" title="Mudar local de armazenamento">${esc(r.local||"definir local")} <span aria-hidden="true">✎</span></button>`:esc(r.local||"—")}</td><td class="c-opt2"><div class="mono">${fmtD(r.atual)}</div><div class="sub">${esc(r.respUlt)}</div></td>
     <td><div class="rowacts">
       ${!ro&&r.saldo>0&&!r.descartada?`<button class="btn sm" data-act="retirar" data-id="${r.id}" title="Registrar retirada">Retirar</button>`:""}
-      ${!ro&&r.disp>0&&!r.descartada&&r.st!=="vencida"?`<button class="btn sm" data-act="frac" data-id="${r.id}" title="Abrir um volume para o laboratório e devolver o restante em frascos">Fracionar</button>`:""}
+      ${!ro&&dispFrac(r)>0&&!r.descartada&&r.st!=="vencida"?`<button class="btn sm" data-act="frac" data-id="${r.id}" title="Abrir um volume para o laboratório e devolver o restante em frascos">Fracionar</button>`:""}
       ${!ro&&!r.descartada?`<button class="btn sm" data-act="entrada" data-id="${r.id}" title="Adicionar unidades">+ Entrada</button>`:""}
       ${FULL()&&!ro&&!r.descartada&&idsOf(r).conf?`<button class="btn sm" data-act="ajustar" data-id="${r.id}" title="IDs não batem com o saldo" style="color:var(--warn);border-color:var(--warn)">Conferir</button>`:""}
       <button class="btn sm" data-act="hist" data-id="${r.id}" title="Histórico e edição">Detalhes</button>
@@ -1683,9 +1753,9 @@ function acessosPanel(){
   const rowsH=P.sort((a,b)=>(!!S.acessos[a.id])-(!!S.acessos[b.id])||String(a.nome||a.id).localeCompare(String(b.nome||b.id),"pt")).map(p=>{ const r=S.acessos[p.id]||"pendente";
     return `<tr class="row"><td><div class="prod">${esc(p.nome||"—")}</div><div class="sub">${esc(p.email||p.id)}</div></td><td class="mono">${p.primeiroAcesso?fmtD(p.primeiroAcesso.slice(0,10)):"—"}</td><td class="mono">${p.ultimoAcesso?fmtD(p.ultimoAcesso.slice(0,10)):"—"}</td>
     <td><select class="accsel" data-uid="${esc(p.id)}" aria-label="Nível de acesso" style="${r==="pendente"?"border-color:var(--warn);color:var(--warn)":""}">${["pendente","leitura","operador","total","bloqueado"].map(x=>`<option value="${x}"${r===x?" selected":""}>${ROLE_LABEL[x]}</option>`).join("")}</select></td>
-    <td><div class="rowacts"><button type="button" class="btn sm accreset" data-uid="${esc(p.id)}">Enviar e-mail de nova senha</button></div></td></tr>`; }).join("");
+    <td><div class="rowacts"><button type="button" class="btn sm accreset" data-uid="${esc(p.id)}">Enviar e-mail de nova senha</button><button type="button" class="btn sm danger accdel" data-uid="${esc(p.id)}" data-nome="${esc(p.nome||p.email||p.id)}">Excluir usuário</button></div></td></tr>`; }).join("");
   const sel=(p,r)=>`<select class="accsel" data-uid="${esc(p.id)}" aria-label="Nível de acesso de ${esc(p.nome||p.id)}" style="${r==="pendente"?"border-color:var(--warn);color:var(--warn)":""}">${["pendente","leitura","operador","total","bloqueado"].map(x=>`<option value="${x}"${r===x?" selected":""}>${ROLE_LABEL[x]}</option>`).join("")}</select>`;
-  const lista=isMobile()?(P.length?`<div class="mlist">${P.map(p=>{ const r=S.acessos[p.id]||"pendente"; return `<div class="mcard" style="--c:${r==="pendente"?"var(--warn)":r==="bloqueado"?"var(--bad)":"var(--ok)"}"><div><div class="mtitle">${esc(p.nome||"—")}</div><div class="mmeta">${esc(p.email||p.id)}</div><div class="mmeta">Último acesso ${p.ultimoAcesso?fmtD(p.ultimoAcesso.slice(0,10)):"—"}</div></div>${sel(p,r)}<div class="macts"><button type="button" class="btn sm accreset" data-uid="${esc(p.id)}">Enviar e-mail de nova senha</button></div></div>`; }).join("")}</div>`:`<p class="muted" style="margin:0">Ninguém ainda. Envie o endereço do app para a equipe e peça para criarem a conta.</p>`):null;
+  const lista=isMobile()?(P.length?`<div class="mlist">${P.map(p=>{ const r=S.acessos[p.id]||"pendente"; return `<div class="mcard" style="--c:${r==="pendente"?"var(--warn)":r==="bloqueado"?"var(--bad)":"var(--ok)"}"><div><div class="mtitle">${esc(p.nome||"—")}</div><div class="mmeta">${esc(p.email||p.id)}</div><div class="mmeta">Último acesso ${p.ultimoAcesso?fmtD(p.ultimoAcesso.slice(0,10)):"—"}</div></div>${sel(p,r)}<div class="macts"><button type="button" class="btn sm accreset" data-uid="${esc(p.id)}">Enviar e-mail de nova senha</button><button type="button" class="btn sm danger accdel" data-uid="${esc(p.id)}" data-nome="${esc(p.nome||p.email||p.id)}">Excluir usuário</button></div></div>`; }).join("")}</div>`:`<p class="muted" style="margin:0">Ninguém ainda. Envie o endereço do app para a equipe e peça para criarem a conta.</p>`):null;
   return `<div class="panel"><h2>Acessos <small>só a proprietária vê e altera${pend?` · <b style="color:var(--warn)">${pend} aguardando liberação</b>`:""}</small></h2>
     <p class="sub" style="margin:0">Cada pessoa abre o app, toca em <b>Criar conta</b>, confirma o e-mail e aparece aqui como “Aguardando liberação”. Escolha o nível: <b>Acesso total</b> (tudo, inclusive cadastros, ajustes, reclassificação e histórico de acesso) · <b>Inclusão e saída</b> (nova amostra, entrada, retirada, descarte e envio) · <b>Visualização</b> (só consulta) · <b>Sem acesso</b> (não entra). Quem está aguardando liberação não vê nenhum dado.</p>
     ${lista!==null?lista:`<div class="tablebox"><table><thead><tr><th>Pessoa</th><th>Primeiro acesso</th><th>Último acesso</th><th>Nível no app</th><th></th></tr></thead><tbody>
@@ -1750,10 +1820,11 @@ function dataCadastros(){
   <div class="panel"><h2>Produtos acabados <small>${PRODS().length} cadastrados</small></h2>
     <p class="sub" style="margin:0">Ao escolher o produto no cadastro da amostra, o registro MAPA e o código interno são preenchidos sozinhos.</p>
     ${(()=>{ if(ro) return ""; const c=codigosPendentes(); return c.prods.length||c.lotes.length?`<div class="banner" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between"><span><b>Códigos internos:</b> ${c.prods.length?`${c.prods.length} produto${c.prods.length===1?"":"s"} sem código ${c.prods.length===1?"tem":"têm"} o código na planilha de produtos`:"os produtos já têm código"}${c.lotes.length?` · ${c.lotes.length} lote${c.lotes.length===1?"":"s"} em estoque ${c.lotes.length===1?"fica":"ficam"} com o código do produto`:""}. Códigos já preenchidos não são alterados.</span><button class="btn primary sm" data-act="aplicarcod">Aplicar códigos</button></div>`:""; })()}
+    ${(()=>{ if(ro) return ""; const n=lotesIngles().length; return n?`<div class="banner" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between"><span><b>Lotes com nome em inglês:</b> ${n} lote${n===1?"":"s"} ${n===1?"foi gravado":"foram gravados"} com o nome do produto em inglês (alguns podem estar duplicados no estoque).</span><button class="btn primary sm" data-act="lotesen">Conferir e corrigir</button></div>`:""; })()}
     ${(()=>{ if(ro) return ""; const c=nomesPendentes(); const n=c.out.length; return n?`<div class="banner" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between"><span><b>Nomes em inglês / MAPA:</b> ${n} produto${n===1?"":"s"} com nome em inglês ou registro a atualizar pela planilha de registros MAPA.</span><button class="btn primary sm" data-act="nomesmapa">Conferir e aplicar</button></div>`:""; })()}
     ${ro?"":`<form class="addprod toolbar"><div class="field grow"><label for="np_nome">Nome comercial</label><input id="np_nome" required></div><div class="field grow"><label for="np_en">Nome em inglês (etiqueta)</label><input id="np_en" placeholder="ex.: Organic Green Acerola 50 °Brix UF Frozen"></div><div class="field"><label for="np_mapa">Registro MAPA</label><input id="np_mapa" placeholder="CE 001014-6.000000" style="font-family:var(--mono)"></div><div class="field" style="flex:0 1 150px"><label for="np_cod">Código interno</label><input id="np_cod" inputmode="numeric" style="font-family:var(--mono)"></div><div class="field"><label for="np_cat">Categoria</label><select id="np_cat"><option>Orgânico</option><option>Convencional</option></select></div><button class="btn" type="submit">Adicionar produto</button></form>`}
     <div class="tablebox"><table><thead><tr><th>Produto</th><th>Nome em inglês (etiqueta)</th><th>Registro MAPA</th><th>Código interno</th><th>Armazenamento</th><th>Categoria</th><th>Par para reclassificação</th><th></th></tr></thead><tbody>
-    ${PRODS().map((p,i)=>`<tr class="row"><td class="prod">${esc(p.nome)}</td><td>${ro?esc(p.nomeEn||"—"):`<input class="eninp" data-i="${i}" value="${esc(p.nomeEn||"")}" placeholder="${esc(p.nome)}" aria-label="Nome em inglês de ${esc(p.nome)}" style="min-width:220px;min-height:36px">`}</td><td class="mono">${esc(p.mapa||"—")}</td><td>${ro?`<span class="mono">${esc(p.codigo||"—")}</span>`:`<input class="codinp" data-i="${i}" value="${esc(p.codigo||"")}" inputmode="numeric" placeholder="—" aria-label="Código interno de ${esc(p.nome)}" style="width:96px;min-height:36px;font-family:var(--mono)">`}</td><td>${ro?esc(armProd(p.nome)==="ambiente"?"Ambiente":"Congelado"):`<select class="arminp" data-i="${i}" aria-label="Armazenamento de ${esc(p.nome)}" style="min-height:36px"><option value="congelado"${armProd(p.nome)==="congelado"?" selected":""}>Congelado</option><option value="ambiente"${armProd(p.nome)==="ambiente"?" selected":""}>Ambiente (asséptico)</option></select>`}</td><td>${esc(p.categoria||"")}</td><td>${p.categoria==="Orgânico"&&!ro?`<select class="parsel" data-i="${i}" aria-label="Par convencional de ${esc(p.nome)}" style="max-width:280px"><option value="">—</option>${PRODS().filter(x=>x.categoria==="Convencional").map(x=>`<option${x.nome===p.par?" selected":""}>${esc(x.nome)}</option>`).join("")}</select>`:`<span class="sub">${esc(p.par||"")}</span>`}</td><td><div class="rowacts">${ro?"":`<button class="btn sm" data-act="rmprod" data-i="${i}" aria-label="Remover ${esc(p.nome)}">Remover</button>`}</div></td></tr>`).join("")||`<tr><td colspan="8" class="muted">Nenhum produto cadastrado.</td></tr>`}
+    ${PRODS().map((p,i)=>`<tr class="row"><td class="prod">${esc(p.nome)}</td><td>${ro?esc(p.nomeEn||enTab(p.nome)||"—"):`<input class="eninp" data-i="${i}" value="${esc(p.nomeEn||enTab(p.nome))}" placeholder="${esc(p.nome)}" aria-label="Nome em inglês de ${esc(p.nome)}" style="min-width:220px;min-height:36px">`}</td><td class="mono">${esc(p.mapa||"—")}</td><td>${ro?`<span class="mono">${esc(p.codigo||"—")}</span>`:`<input class="codinp" data-i="${i}" value="${esc(p.codigo||"")}" inputmode="numeric" placeholder="—" aria-label="Código interno de ${esc(p.nome)}" style="width:96px;min-height:36px;font-family:var(--mono)">`}</td><td>${ro?esc(armProd(p.nome)==="ambiente"?"Ambiente":"Congelado"):`<select class="arminp" data-i="${i}" aria-label="Armazenamento de ${esc(p.nome)}" style="min-height:36px"><option value="congelado"${armProd(p.nome)==="congelado"?" selected":""}>Congelado</option><option value="ambiente"${armProd(p.nome)==="ambiente"?" selected":""}>Ambiente (asséptico)</option></select>`}</td><td>${esc(p.categoria||"")}</td><td>${p.categoria==="Orgânico"&&!ro?`<select class="parsel" data-i="${i}" aria-label="Par convencional de ${esc(p.nome)}" style="max-width:280px"><option value="">—</option>${PRODS().filter(x=>x.categoria==="Convencional").map(x=>`<option${x.nome===p.par?" selected":""}>${esc(x.nome)}</option>`).join("")}</select>`:`<span class="sub">${esc(p.par||"")}</span>`}</td><td><div class="rowacts">${ro?"":`<button class="btn sm" data-act="rmprod" data-i="${i}" aria-label="Remover ${esc(p.nome)}">Remover</button>`}</div></td></tr>`).join("")||`<tr><td colspan="8" class="muted">Nenhum produto cadastrado.</td></tr>`}
     </tbody></table></div></div>
   ${(()=>{ const C=S.clientes.slice().sort((a,b)=>(a.tipo||"").localeCompare(b.tipo||"","pt")||a.nome.localeCompare(b.nome,"pt")); const st=statsClientes();
     return `<div class="panel"><h2>Clientes e laboratórios externos <small>${C.length} cadastrado${C.length===1?"":"s"}</small></h2>
@@ -1777,12 +1848,16 @@ function bindShell(){
 }
 $("#main").addEventListener("click", async e=>{
   if(e.target.id==="accLoad"){ e.target.disabled=true; e.target.textContent="Carregando…"; await loadAccLog(); return; }
+  const ad=e.target.closest(".accdel"); if(ad){ const u=ad.dataset.uid, nm=ad.dataset.nome; if(!S.isOwner||!db) return;
+    confirmar("Excluir usuário",`${nm} (${u}) perde o acesso ao app na hora e sai desta lista. As movimentações que essa pessoa já lançou continuam no histórico. Se ela entrar de novo com o mesmo e-mail, aparece como “Aguardando liberação” e só volta a ter acesso se você liberar.`,"Excluir usuário",
+      async()=>{ await guard(async()=>{ await db.collection("niveis").doc(u).delete(); await db.collection("pessoas").doc(u).delete(); },"Usuário excluído"); }); return; }
   const rs=e.target.closest(".accreset"); if(rs){ const u=rs.dataset.uid; confirmar("Enviar e-mail de nova senha",`${u} recebe um link para criar uma senha nova. A senha atual continua valendo até ela trocar.`,"Enviar",async()=>{ await guard(async()=>{ await firebase.auth().sendPasswordResetEmail(u); await logEv("reset_enviado",null,{alvo:u}); },"E-mail enviado"); }); return; }
   const b=e.target.closest("[data-act]"); if(!b) return;
   const id=b.dataset.id, act=b.dataset.act;
   if(act==="pt"){ const o=S[b.dataset.o]; o[b.dataset.k]=b.dataset.v; const map={f:{status:"fst"},fm:{tipo:"mtp"},fc:{tipo:"ctp"},fe:{cat:"ecat"}}; const sel=$("#"+((map[b.dataset.o]||{})[b.dataset.k]||"_")); if(sel) sel.value=b.dataset.v; b.parentElement.querySelectorAll(".ptab").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); MOBLIM.estoque=40; MOBLIM.movs=40; MOBLIM.evid=40; refresh(true); return; }
   if(act==="mais"){ MOBLIM[b.dataset.k]+=40; refresh(true); return; }
   if(act==="qnova"){ $("#btnNova").click(); return; }
+  if(act==="qscan"){ lerQR(); return; }
   if(act==="qret"){ $("#btnRetirar").click(); return; }
   if(act==="nova") formAmostra();
   else if(act==="gotab") setTab(b.dataset.tab);
@@ -1791,6 +1866,7 @@ $("#main").addEventListener("click", async e=>{
   else if(act==="evid") evidDetalhe(id);
   else if(act==="aplicarcod") aplicarCodigos();
   else if(act==="nomesmapa") formNomesMapa();
+  else if(act==="lotesen") formLotesIngles();
   else if(act==="local") mudarLocal([id]);
   else if(act==="mudarlocais") mudarLocal(null);
   else if(act==="skin"){ applySkin(b.dataset.v); refresh(true); toast("Tema: "+SKIN_INFO[b.dataset.v][0]); }
@@ -1880,15 +1956,38 @@ function confirmar(title,msg,label,fn){
   m.form.onsubmit=async e=>{ e.preventDefault(); m.close(); await fn(); };
 }
 const dl=(id,list)=>`<datalist id="${id}">${[...new Set(list)].filter(Boolean).map(v=>`<option value="${esc(v)}">`).join("")}</datalist>`;
-const lastResp=()=>LS.get("resp","");
+/* responsável padrão: a pessoa logada (pelo nome da conta), senão o último escolhido por ela neste aparelho */
+function meuResp(){ const A=(S.cfg.analistas||[]); const me=S.pessoas&&S.pessoas.find(p=>p.id===S.myId); const nm=norm(S.myName||(me&&me.nome)||""); if(!nm||!A.length) return "";
+  let x=A.find(a=>norm(a)===nm); if(x) return x;
+  const w=nm.split(/\s+/); x=A.filter(a=>{ const v=norm(a).split(/\s+/); return v[0]===w[0]&&(v.length===1||w.length===1||v.slice(1).some(t=>w.includes(t))); }); if(x.length===1) return x[0];
+  x=A.filter(a=>norm(a).split(/\s+/)[0]===w[0]); return x.length===1?x[0]:""; }
+const lastResp=()=>meuResp()||LS.get("resp:"+(S.myId||""),"");
 
+/* depois de cadastrar: imprimir as etiquetas na hora, sem esperar a confirmação */
+function posCadastro(id,d){
+  const pend=situCadastro(id)==="pendente"; const io={ids:d.ids||[],q:d.idsQ||{}}; const n=io.ids.reduce((s,k)=>s+((io.q[k])||1),0);
+  const m=modal("Amostra cadastrada",`<div class="ref full"><div><div class="prod">${esc(d.produto)}</div><div class="sub">Lote <span class="lote">${esc(d.lote)}</span> · ${n} etiqueta${n===1?"":"s"}</div></div></div>
+    <p class="full" style="margin:0">${pend?"O saldo entra no estoque depois que alguém com <b>acesso total</b> confirmar o cadastro. <b>As etiquetas já podem ser impressas agora.</b>":"As etiquetas já podem ser impressas."}</p>`,
+    `<button type="button" class="btn" id="pc_out">Cadastrar outra</button><button type="button" class="btn" id="pc_dia">Etiquetas do dia</button><button type="button" class="btn primary" id="pc_etq">🏷 Imprimir etiquetas deste lote</button>`);
+  const q=x=>m.ov.querySelector(x);
+  q("#pc_etq").onclick=()=>{ m.close(); formEtiquetas(id); };
+  q("#pc_dia").onclick=()=>{ m.close(); formEtqLote(); };
+  q("#pc_out").onclick=()=>{ m.close(); formAmostra(); };
+}
 function formAmostra(a){
   if(S.readonly) return; if(a&&!FULL()) return;
   const ed=!!a; a=a||{tipo:S.cfg.tipos[0],unidade:S.cfg.unidades[0],responsavel:lastResp(),fabricacao:hoje()};
-  const prods=[...PRODS().map(p=>p.nome),...S.amostras.map(x=>x.produto)];
+  /* Lista do cadastro mostra só o nome em inglês; o app guarda o nome comercial do cadastro de produtos */
+  const P0=PRODS(), enOf=p=>String(p.nomeEn||enTab(p.nome)||p.nome).trim();
+  const cnt={}; P0.forEach(p=>{ const k=norm(enOf(p)); cnt[k]=(cnt[k]||0)+1; });
+  const dispOf=p=>cnt[norm(enOf(p))]>1&&p.mapa?`${enOf(p)} · ${p.mapa}`:enOf(p);
+  const D2P={}; P0.forEach(p=>{ D2P[norm(dispOf(p))]=p.nome; if(cnt[norm(enOf(p))]===1) D2P[norm(enOf(p))]=p.nome; D2P[norm(p.nome)]=p.nome; });
+  const toPT=v=>D2P[norm(v)]||String(v||"").trim();
+  const prodIni=a.produto?(()=>{ const p=P0.find(x=>norm(x.nome)===norm(a.produto)); return p?dispOf(p):a.produto; })():"";
+  const prods=P0.map(dispOf).sort((x,y)=>x.localeCompare(y,"en"));
   const locs=[...S.cfg.locais,...S.amostras.map(x=>x.local)];
   const body=`
-   <div class="field full"><label for="a_prod">Produto *</label><input id="a_prod" list="dlp" required value="${esc(a.produto)}" placeholder="Nome do produto acabado">${dl("dlp",prods)}</div>
+   <div class="field full"><label for="a_prod">Produto *</label><input id="a_prod" list="dlp" required value="${esc(prodIni)}" placeholder="Product name (English)" autocomplete="off">${dl("dlp",prods)}</div>
    <div class="field"><label for="a_mapa">Registro MAPA</label><input id="a_mapa" value="${esc(a.mapa)}" style="font-family:var(--mono)"></div>
    <div class="field"><label for="a_cod">Código interno</label><input id="a_cod" value="${esc(a.codigo)}"></div>
    <div class="field"><label for="a_lote">Lote *</label><input id="a_lote" required value="${esc(a.lote)}" style="font-family:var(--mono)"></div>
@@ -1901,12 +2000,12 @@ function formAmostra(a){
    <div class="field"><label for="a_resp">Responsável</label><select id="a_resp">${opts(S.cfg.analistas,a.responsavel,"—")}</select></div>
    ${ed?"":`<div class="field full"><label>Amostras guardadas *</label>
      <div class="sub" style="margin:0 0 6px">Uma linha por amostra: o ID da etiqueta, a embalagem, quantos volumes têm esse ID e o peso total desses volumes. O mesmo ID pode se repetir quando a embalagem é diferente. Enter no peso abre a próxima linha. Também dá para colar do Excel (ID · embalagem · volumes · peso).</div>
-     ${rowsBox("na","+ Adicionar amostra")}</div>`}
+     ${rowsBox("na","+ Adicionar amostra",true)}</div>`}
    <div class="field full"><label for="a_obs">Observação</label><textarea id="a_obs">${esc(a.obs)}</textarea></div>
    <div class="formerr full" id="a_err"></div>`;
   const foot=`${ed?`<button type="button" class="btn danger" id="a_del" style="margin-right:auto">Excluir cadastro</button>`:""}<button type="button" class="btn" data-close>Cancelar</button><button type="submit" class="btn primary">${ed?"Salvar alterações":"Cadastrar amostra"}</button>`;
   const m=modal(ed?"Editar amostra":"Nova amostra",body,foot,!ed);
-  m.ov.querySelector("#a_prod").addEventListener("input",ev=>{ const mp=mapaDe(ev.target.value); if(mp) m.ov.querySelector("#a_mapa").value=mp; const cd=codigoDe(ev.target.value); if(cd) m.ov.querySelector("#a_cod").value=cd; });
+  m.ov.querySelector("#a_prod").addEventListener("input",ev=>{ const pt=toPT(ev.target.value); const mp=mapaDe(pt); if(mp) m.ov.querySelector("#a_mapa").value=mp; const cd=codigoDe(pt); if(cd) m.ov.querySelector("#a_cod").value=cd; });
   /* validade = fabricação + 2 anos (pode ser alterada à mão) */
   const fabEl=m.ov.querySelector("#a_fab"), valEl=m.ov.querySelector("#a_val"), valHint=m.ov.querySelector("#a_valhint");
   let valAuto = !valEl.value || valEl.value===mais2anos(fabEl.value);
@@ -1914,12 +2013,12 @@ function formAmostra(a){
   fabEl.addEventListener("input",valSync); fabEl.addEventListener("change",valSync);
   valEl.addEventListener("input",()=>{ valAuto = valEl.value===mais2anos(fabEl.value); valHint.textContent=valAuto?"(2 anos após a fabricação)":"(alterada à mão)"; });
   valSync();
-  const RE=ed?null:rowEditor(m.ov,"na",{emb0:embPadrao(),sumLabel:"Quantidade guardada",un:()=>m.ov.querySelector("#a_un").value||"un"});
-  if(RE) m.ov.querySelector("#a_un").addEventListener("change",()=>RE.draw());
+  const RE=ed?null:rowEditor(m.ov,"na",{fab:()=>m.ov.querySelector("#a_fab").value,emb0:embPadrao(),sumLabel:"Quantidade guardada",un:()=>m.ov.querySelector("#a_un").value||"un"});
+  if(RE){ m.ov.querySelector("#a_un").addEventListener("change",()=>RE.draw()); m.ov.querySelector("#a_fab").addEventListener("change",()=>RE.draw()); }
   if(ed) m.ov.querySelector("#a_del").onclick=()=>{ m.close(); confirmar("Excluir cadastro",`Apaga o lote ${a.lote} de ${a.produto} e todas as suas movimentações. Use só para cadastro feito por engano; para amostra usada ou vencida, registre a retirada ou o descarte.`,"Excluir",()=>guard(()=>store.deleteAmostra(a.id),"Cadastro excluído")); };
   m.form.onsubmit=async e=>{
     e.preventDefault(); const g=id=>m.ov.querySelector("#"+id).value.trim();
-    const d={produto:g("a_prod"),mapa:g("a_mapa"),codigo:g("a_cod"),lote:g("a_lote"),tipo:g("a_tipo"),conteudo:ed?(a.conteudo||""):"",fabricacao:g("a_fab"),validade:g("a_val"),unidade:g("a_un"),local:g("a_loc"),responsavel:g("a_resp"),obs:g("a_obs")};
+    const d={produto:toPT(g("a_prod")),mapa:g("a_mapa"),codigo:g("a_cod"),lote:g("a_lote"),tipo:g("a_tipo"),conteudo:ed?(a.conteudo||""):"",fabricacao:g("a_fab"),validade:g("a_val"),unidade:g("a_un"),local:g("a_loc"),responsavel:g("a_resp"),obs:g("a_obs")};
     const err=m.ov.querySelector("#a_err");
     if(!d.produto||!d.lote||!d.validade){ err.textContent="Preencha produto, lote e data de validade."; return; }
     if(d.fabricacao&&d.validade<d.fabricacao){ err.textContent="A validade não pode ser anterior à fabricação."; return; }
@@ -1927,14 +2026,14 @@ function formAmostra(a){
     if(!ed){ const v=RE.validate(); if(v.err){ err.textContent=v.err; return; }
       if(!v.rows.length){ err.textContent="Inclua pelo menos uma amostra com o ID da etiqueta."; return; }
       if(v.semPeso.length&&!err.dataset.semkg){ err.textContent=`Sem peso: ${v.semPeso.join(", ")}. Clique de novo para cadastrar mesmo assim, ou preencha o peso.`; err.dataset.semkg="1"; return; }
-      NST=entrarLinhas({ids:[],q:{},kg:{},emb:{}},v.rows); qtd=v.rows.reduce((s,x)=>s+x.n,0); }
+      NST=entrarLinhas({ids:[],q:{},kg:{},emb:{},fab:{}},v.rows); qtd=v.rows.reduce((s,x)=>s+x.n,0); }
     const dup=S.amostras.find(x=>x.id!==a.id&&norm(x.produto)===norm(d.produto)&&norm(x.lote)===norm(d.lote)&&x.tipo===d.tipo&&!x.descartada);
     if(dup&&!err.dataset.dupok){ err.textContent="Já existe esse produto/lote/tipo em estoque. Para somar unidades use “+ Entrada” no lote existente. Clique de novo para cadastrar mesmo assim."; err.dataset.dupok="1"; return; }
-    if(d.responsavel) LS.set("resp",d.responsavel);
+    if(d.responsavel) LS.set("resp:"+(S.myId||""),d.responsavel);
     m.close();
     if(ed) await guard(()=>store.updateAmostra(a.id,{...d,atualizadoEm:hoje()}),"Amostra atualizada");
-    else { d.ids=NST.ids; d.idsQ=NST.q; d.idsKg=NST.kg; d.idsEmb=NST.emb; let nid=null; const okA=await guard(async()=>{ nid=await store.addAmostra(d,qtd,d.responsavel); },"Amostra cadastrada");
-      if(okA&&nid) setTimeout(()=>toast("Cadastrou todas? Imprima as etiquetas em Estoque → 🏷 Imprimir etiquetas"),2600); }
+    else { d.ids=NST.ids; d.idsQ=NST.q; d.idsKg=NST.kg; d.idsEmb=NST.emb; d.idsFab=NST.fab||{}; let nid=null; const okA=await guard(async()=>{ nid=await store.addAmostra(d,qtd,d.responsavel); },"Amostra cadastrada");
+      if(okA&&nid) setTimeout(()=>posCadastro(nid,d),350); }
   };
 }
 
@@ -1945,7 +2044,7 @@ function formMov(id, tipo, clienteId, opt){
   const elig=R.filter(x=>tipo==="entrada"?!x.descartada:(x.disp>0&&!x.descartada)).sort((a,b)=>a.produto.localeCompare(b.produto,"pt")||String(a.lote).localeCompare(String(b.lote)));
   if(!r&&!elig.length){ toast("Não há amostras com saldo para retirar."); return; }
   const titles={saida:"Registrar retirada",entrada:"Registrar entrada",descarte:"Registrar descarte"};
-  const motivos= tipo==="descarte"? S.cfg.motivos.filter(m=>/descarte/i.test(m)) : tipo==="entrada"? ["Complemento de amostra","Retorno do fracionamento","Devolução","Ajuste de inventário"] : S.cfg.motivos.filter(m=>!/descarte/i.test(m));
+  const motivos= tipo==="descarte"? S.cfg.motivos.filter(m=>/descarte/i.test(m)) : tipo==="entrada"? ["Envase em andamento","Complemento de amostra","Retorno do fracionamento","Devolução","Ajuste de inventário"] : S.cfg.motivos.filter(m=>!/descarte/i.test(m));
   const sel=`<div class="field"><label for="m_lotq">Lote *</label><input id="m_lotq" autocomplete="off" value="${r?esc(r.lote):""}" placeholder="Digite o lote, ex.: 31484-1" style="font-family:var(--mono)"${r?" readonly":""}></div>
     <div class="field"><label for="m_saldov">Saldo disponível</label><input id="m_saldov" readonly tabindex="-1" placeholder="—" style="font-family:var(--mono)"></div>
     <div class="field full"><label>Produto</label><div id="m_prodv" class="fieldbox" aria-live="polite"></div></div>
@@ -1965,7 +2064,7 @@ function formMov(id, tipo, clienteId, opt){
       <input id="m_ids" placeholder="Clique nos IDs acima ou digite, ex.: A125x1, B124" style="font-family:var(--mono)"><div class="sub" id="m_kgsel" style="margin-top:4px"></div></div>`
     :`<div class="field full" id="m_fracw" hidden><label for="m_frac">Retorno de fracionamento</label><select id="m_frac"></select><div class="sub" id="m_fracinfo" style="margin-top:4px"></div></div>
       <div class="field full"><label>Amostras que entram *</label><div class="chips" id="m_idchips" style="margin-bottom:6px"></div>
-      <div class="sub" style="margin:0 0 6px">Uma linha por ID e embalagem. O mesmo ID pode se repetir em embalagens diferentes (ex.: A5 em frascos de 0,250 e de 0,350 kg).</div>${rowsBox("me","+ Adicionar amostra")}</div>`}
+      <div class="sub" style="margin:0 0 6px">Uma linha por ID e embalagem. O mesmo ID pode se repetir em embalagens diferentes (ex.: A5 em frascos de 0,250 e de 0,350 kg).</div>${rowsBox("me","+ Adicionar amostra",true)}</div>`}
     ${tipo==="entrada"?"":`<div class="field"><label for="m_kg">Peso retirado (kg)</label><input id="m_kg" inputmode="decimal" autocomplete="off" placeholder="Cole ou digite, ex.: 0,250" style="font-family:var(--mono)"></div><div class="field" style="justify-content:flex-end"><div class="sub" id="m_kgparse">Aceita vírgula ou ponto. Vários pesos colados (um por linha) são somados.</div></div>`}
     <div class="field full"><label for="m_resp">Responsável *</label><select id="m_resp">${opts(S.cfg.analistas,lastResp(),"Selecione")}</select></div>
     <div class="field full"><label for="m_obs" id="m_obsl">Observação</label><input id="m_obs" placeholder="${tipo==="saida"?"ex.: nº da análise, cliente, protocolo de reclamação":""}"></div>
@@ -2028,7 +2127,7 @@ function formMov(id, tipo, clienteId, opt){
   m.ov.addEventListener("paste",ev=>{ if(ev.target.id!=="m_kg") return; const t=(ev.clipboardData||window.clipboardData)?.getData("text"); if(!t) return; ev.preventDefault();
     const v=parseKg(t); ev.target.value=v==null?t.trim():String(v).replace(".",","); ev.target.dataset.touched="1"; showKg(); });
   /* entrada: linhas por ID/embalagem; quantidade = soma dos volumes */
-  const RE=out?null:rowEditor(m.ov,"me",{emb0:embPadrao(),sumLabel:"Entram",un:()=>(r&&r.unidade)||"un",onChange:t=>{ q("#m_qtd").value=t.n||""; fracInfo(); }});
+  const RE=out?null:rowEditor(m.ov,"me",{fab:()=>(r&&r.fabricacao)||"",emb0:embPadrao(),sumLabel:"Entram",un:()=>(r&&r.unidade)||"un",onChange:t=>{ q("#m_qtd").value=t.n||""; fracInfo(); }});
   if(!out){ q("#m_qtd").readOnly=true; q("#m_qtd").title="Soma dos volumes das linhas abaixo"; }
   function fracInfo(){ const sel=q("#m_frac"), inf=q("#m_fracinfo"); if(!sel||!inf) return; const fm=S.movs.find(x=>x.id===sel.value);
     if(!fm){ inf.textContent=""; return; } const kin=RE?RE.tot().kg:0, ko=Number(fm.kg)||0;
@@ -2076,7 +2175,7 @@ function formMov(id, tipo, clienteId, opt){
     if(cat==="Outras saídas"&&!q("#m_obs").value.trim()){ err.textContent="Em “Outras saídas”, informe para onde foram as amostras."; q("#m_obs").focus(); return; }
     if((cat==="Cliente"||cat==="Laboratório externo")&&!cli){ err.textContent=`Escolha ${cat==="Cliente"?"o cliente":"o laboratório"} que vai receber a amostra. Se não está na lista, cadastre na aba Clientes / Lab. externo.`; return; }
     if(tipo==="saida"&&/cliente|externa/i.test(q("#m_mot").value)&&!cli){ err.textContent="Escolha o cliente ou laboratório que vai receber a amostra. Se não está na lista, cadastre na aba Clientes / Lab. externo."; return; }
-    LS.set("resp",resp); m.close();
+    LS.set("resp:"+(S.myId||""),resp); m.close();
     const extra=cli?{clienteId:cli.id,cliente:cli.nome}:{};
     const io=idsOf(r);
     const est=estKg();
@@ -2097,10 +2196,11 @@ function formMov(id, tipo, clienteId, opt){
 /* Fracionamento: um volume (ex.: saco valvulado) é aberto para o laboratório interno; o restante volta em frascos */
 function formFrac(id,pre){
   if(S.readonly) return; const R=rows(); const r=R.find(x=>x.id===id);
-  if(!r||r.disp<=0||r.descartada){ toast("Este lote não tem saldo disponível para fracionar."); return; }
+  const DF=r?dispFrac(r):0; const preCad=r&&pendCad(r.id)>0;
+  if(!r||DF<=0||r.descartada){ toast("Este lote não tem saldo disponível para fracionar."); return; }
   const io=idsOf(r), RES=reservas(r.id); const unOf=i=>(io.q&&io.q[i])||1; const avail=i=>Math.max(0,unOf(i)-(RES[i]||0)); const kgU=i=>(Number(io.kg[i])||0)/unOf(i);
   const livres=io.ids.filter(i=>avail(i)>0); const embF=EMB().find(x=>/frasco/i.test(x))||"";
-  const body=`<div class="ref full"><div><div class="prod">${esc(r.produto)}</div><div class="sub">Lote <span class="lote">${esc(r.lote)}</span> · ${esc(r.local||"sem local")}</div></div><div>${pill(r.st)} <b style="font-family:var(--mono)">${nf(r.disp)}</b> <span class="sub">${esc(r.unidade||"un")} disponível</span></div></div>
+  const body=`${preCad?`<div class="banner full" style="margin:0">O cadastro deste lote ainda está <b>aguardando confirmação</b>. O fracionamento pode ser registrado agora e vai para confirmação junto: quem confirma deve aprovar primeiro o cadastro e depois o fracionamento.</div>`:""}<div class="ref full"><div><div class="prod">${esc(r.produto)}</div><div class="sub">Lote <span class="lote">${esc(r.lote)}</span> · ${esc(r.local||"sem local")}</div></div><div>${pill(r.st)} <b style="font-family:var(--mono)">${nf(DF)}</b> <span class="sub">${esc(r.unidade||"un")} disponível</span></div></div>
    <p class="sub full" style="margin:0">O volume aberto sai do estoque para análise no laboratório interno. O que sobrar volta ao estoque em frascos, cada um com o tipo de embalagem. O app registra uma saída e uma entrada ligadas entre si.</p>
    <div class="field full"><label>1 · Volume aberto para análise *</label>
      ${livres.length?`<div class="chips" id="fr_chips" style="margin-bottom:6px"><span class="sub" style="width:100%">Toque no ID que foi aberto</span>${livres.map(i=>`<button type="button" class="chip frc" data-id="${esc(i)}" style="padding:3px 10px;cursor:pointer;font-family:var(--mono);border:1px solid var(--line)">${esc(idLabel(i,io.q,io.kg,io.emb))}</button>`).join("")}</div><div id="fr_selbox" style="display:flex;flex-direction:column;gap:6px"></div>`:`<span class="sub">Este lote não tem IDs registrados. Informe só a quantidade e o peso.</span>`}</div>
@@ -2145,11 +2245,12 @@ function formFrac(id,pre){
     const qtd=Number(q("#fr_qtd").value); const resp=q("#fr_resp").value, data=q("#fr_data").value, depois=q("#fr_depois").checked;
     if(livres.length&&!selUn()){ err.textContent="Toque no ID do volume que foi aberto."; return; }
     if(!(qtd>0)){ err.textContent="Informe quantos volumes foram abertos."; return; }
-    if(qtd>r.disp+1e-9){ err.textContent=`A quantidade passa do disponível (${nf(r.disp)}).`; return; }
+    if(qtd>DF+1e-9){ err.textContent=`A quantidade passa do disponível (${nf(DF)}).`; return; }
     const kt=q("#fr_kg").value.trim(), kv=kt?parseKg(kt):null; if(kt&&kv==null){ err.textContent="O peso aberto não é um número válido. Use, por exemplo, 25,000."; return; }
     let RW=[]; if(!depois){ const v=RE.validate(); if(v.err){ err.textContent=v.err; return; } RW=v.rows; if(!RW.length){ err.textContent="Inclua os frascos que voltam ao estoque, ou marque “Registrar os frascos depois”."; return; } }
     if(!resp){ err.textContent="Selecione o responsável."; return; } if(!data){ err.textContent="Informe a data."; return; }
-    LS.set("resp",resp); m.close();
+    LS.set("resp:"+(S.myId||""),resp); m.close();
+    { const fo=idsOf(S.amostras.find(x=>x.id===r.id)).fab||{}; const f=Object.keys(selQ).map(k=>fo[k]).find(Boolean); if(f) RW.forEach(x=>{ if(!x.fab) x.fab=f; }); }
     const fracId=uid(); const obs=q("#fr_obs").value.trim(); const kOut=r3(kv!=null?kv:est());
     const tok=Object.keys(selQ).map(i=>unOf(i)>1?`${i}x${selQ[i]}`:i).join(", ");
     const base={amostraId:r.id,produto:r.produto,lote:r.lote,data,responsavel:resp,obs,fracId,destino:""};
@@ -2161,7 +2262,7 @@ function formFrac(id,pre){
     if(ok&&sId&&fotos.length){ const n0=fotos.length; salvarFotos({id:sId,...sDoc},fotos.splice(0)).then(n=>toast(n===n0?`${n} foto${n===1?"":"s"} salva${n===1?"":"s"}`:`Só ${n} de ${n0} fotos foram salvas.`)); }
     if(ok){ const a=S.amostras.find(x=>x.id===r.id); if(!a) return; const io0=idsOf(a); let st=null;
       if(sDoc.status==="confirmada") st=aplicarPlano(io0,sDoc)||st;
-      if(eDoc&&eDoc.status==="confirmada"){ const cur=st||{ids:io0.ids,q:io0.q,kg:io0.kg,emb:io0.emb}; st=aplicarPlano(cur,eDoc)||st; }
+      if(eDoc&&eDoc.status==="confirmada"){ const cur=st||{ids:io0.ids,q:io0.q,kg:io0.kg,emb:io0.emb,fab:io0.fab}; st=aplicarPlano(cur,eDoc)||st; }
       if(st) await guard(()=>store.updateAmostra(a.id,patchIds(st,io0.conf,data))); }
   };
 }
@@ -2229,7 +2330,7 @@ function reclassificar(id){
     if(kgTxt&&kgVal==null){ err.textContent="O peso não é um número válido. Use, por exemplo, 6,035."; return; }
     if(!data){ err.textContent="Informe a data."; return; }
     if(!resp){ err.textContent="Selecione o responsável."; return; }
-    LS.set("resp",resp); m.close();
+    LS.set("resp:"+(S.myId||""),resp); m.close();
     const cli=S.clientes.find(c=>c.id===q("#rc_cli").value); const obs=q("#rc_obs").value.trim();
     const est=Object.keys(selQ).reduce((s,i)=>s+kgU(i)*selQ[i],0); const kgMov=Math.round(((kgVal!=null)?kgVal:est)*1000)/1000;
     // volumes que mudam
@@ -2304,7 +2405,7 @@ function ajustarLote(id){
     if(!(novo>=0)||Math.round(novo)!==novo){ err.textContent="O saldo precisa ser um número inteiro, zero ou maior."; return; }
     if(!resp){ err.textContent="Selecione o responsável pelo ajuste."; return; }
     if(!mot){ err.textContent="Informe o motivo do ajuste."; return; }
-    LS.set("resp",resp); m.close();
+    LS.set("resp:"+(S.myId||""),resp); m.close();
     const ids=L.map(x=>x.id), qq={}, kg={}; L.forEach(x=>{ if(x.n>1) qq[x.id]=x.n; if(x.kg) kg[x.id]=Math.round(x.kg*1000)/1000; });
     const t=L.reduce((s,x)=>s+x.n,0);
     const conf=t===novo?"":`Após ajuste: os IDs somam ${t} volume(s); o saldo do lote é ${novo}.`;
@@ -2320,13 +2421,24 @@ function ajustarLote(id){
   };
 }
 
+function formDatasEnvase(id){
+  const a=S.amostras.find(x=>x.id===id); if(!a||S.readonly||!FULL()) return; const io=idsOf(a); const F=io.fab||{};
+  const body=`<p class="sub full" style="margin-top:0">Use quando o envase do lote começa num dia e termina em outro. A etiqueta de cada ID sai com a data de envase dele${a.validade&&a.fabricacao&&a.validade===mais2anos(a.fabricacao)?" e a validade de 2 anos a partir dessa data":""}. Fabricação do lote: <b>${fmtD(a.fabricacao)}</b>.</p>
+   <div class="full toolbar" style="gap:8px"><div class="field" style="flex:0 1 200px"><label for="df_all">Aplicar a todos</label><input id="df_all" type="date"></div><button type="button" class="btn sm" id="df_go" style="align-self:flex-end">Aplicar</button></div>
+   <div class="tablebox full"><table><thead><tr><th>ID</th><th>Data de envase</th></tr></thead><tbody>${io.ids.map((i,k)=>`<tr><td class="mono">${esc(idLabel(i,io.q,null,io.emb))}</td><td><input type="date" class="df_d" data-k="${k}" value="${esc(F[i]||a.fabricacao||"")}"></td></tr>`).join("")}</tbody></table></div>`;
+  const m=modal("Datas de envase · lote "+a.lote,body,`<button type="button" class="btn" data-close>Cancelar</button><button type="submit" class="btn primary">Salvar datas</button>`,true);
+  m.ov.querySelector("#df_go").onclick=()=>{ const v=m.ov.querySelector("#df_all").value; if(v) m.ov.querySelectorAll(".df_d").forEach(e=>e.value=v); };
+  m.form.onsubmit=async e=>{ e.preventDefault(); const nf2={};
+    m.ov.querySelectorAll(".df_d").forEach(el=>{ const i=io.ids[+el.dataset.k]; if(el.value&&el.value!==a.fabricacao) nf2[i]=el.value; });
+    m.close(); await guard(()=>store.updateAmostra(id,{idsFab:nf2}),"Datas de envase salvas"); };
+}
 function historico(id){
   const r=rows().find(x=>x.id===id); if(!r) return;
   const M=S.movs.filter(m=>m.amostraId===id).sort((a,b)=>String(b.data).localeCompare(String(a.data))||String(b.criadoEm).localeCompare(String(a.criadoEm)));
   const info=[["Registro MAPA",r.mapa],["Código interno",r.codigo],["Tipo",r.tipo],["Conteúdo",r.conteudo],["Fabricação",fmtD(r.fabricacao)],["Validade",fmtD(r.validade)],["Localização",r.local],["Cadastrado por",r.responsavel],["Observação",r.obs]].filter(x=>x[1]&&x[1]!=="—");
   const io=idsOf(r);
   const body=`<div class="ref full"><div><div class="prod">${esc(r.produto)}</div><div class="sub">Lote <span class="lote">${esc(r.lote)}</span></div></div><div>${pill(r.st)} <b style="font-family:var(--mono)">${nf(r.saldo)}</b> <span class="sub">${esc(r.unidade||"")}</span></div></div>
-   <div class="full"><div class="sub" style="margin-bottom:4px">IDs em estoque (${io.ids.length})${io.ids.length?` · peso ${fkg(kgOf(r))} kg`:""}${io.conf?` · <span style="color:var(--warn)">conferir: ${esc(io.conf)}</span>`:""}</div>${io.ids.length?`<div class="chips">${io.ids.map(i=>`<span class="chip" style="padding:3px 10px;font-family:var(--mono)">${esc(idLabel(i,io.q,io.kg,io.emb))}</span>`).join("")}</div>`:`<span class="sub">Nenhum ID registrado.</span>`}</div>
+   <div class="full"><div class="sub" style="margin-bottom:4px">IDs em estoque (${io.ids.length})${io.ids.length?` · peso ${fkg(kgOf(r))} kg`:""}${io.conf?` · <span style="color:var(--warn)">conferir: ${esc(io.conf)}</span>`:""}</div>${io.ids.length?`<div class="chips">${io.ids.map(i=>`<span class="chip" style="padding:3px 10px;font-family:var(--mono)">${esc(idLabel(i,io.q,io.kg,io.emb))}${io.fab&&io.fab[i]&&io.fab[i]!==r.fabricacao?` · envase ${fmtD(io.fab[i])}`:""}</span>`).join("")}</div>${!S.readonly&&FULL()?`<button type="button" class="btn sm" id="h_fab" style="margin-top:6px">Datas de envase por ID</button>`:""}`:`<span class="sub">Nenhum ID registrado.</span>`}</div>
    ${fracAbertos(id).map(f=>`<div class="full fropen"><span style="flex:1;min-width:220px">🧪 <b>Fracionamento de ${fmtD(f.data)}</b> · saiu ${esc(f.ids||nf(f.qtd)+" volume(s)")}${f.kg?` · ${fkg(f.kg)} kg`:""}${f.status==="pendente"?" · aguardando confirmação":""}<br><span class="sub">Os frascos que voltaram ao estoque ainda não foram registrados.</span></span>${S.readonly?"":`<button type="button" class="btn sm primary hfr" data-id="${f.id}">Registrar frascos</button>`}${FULL()&&!S.readonly?`<button type="button" class="btn sm hff" data-id="${f.id}" title="Use quando todo o conteúdo foi usado na análise">Nada voltou</button>`:""}</div>`).join("")}
    <div class="full" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px">${info.map(([k,v])=>`<div><div class="sub">${k}</div><div>${esc(v)}</div></div>`).join("")}</div>
    ${(r.locaisHist||[]).length?`<div class="full"><div class="sub" style="margin-bottom:4px">Mudanças de local</div><div class="tablebox"><table><thead><tr><th>Data</th><th>De</th><th>Para</th><th>Responsável</th><th>Obs.</th></tr></thead><tbody>${r.locaisHist.slice().reverse().map(h=>`<tr><td class="mono">${fmtD(h.data)}</td><td>${esc(h.de||"—")}</td><td><b>${esc(h.para)}</b></td><td>${esc(h.resp||h.por||"")}</td><td class="sub">${esc(h.obs||"")}</td></tr>`).join("")}</tbody></table></div></div>`:""}
@@ -2334,9 +2446,10 @@ function historico(id){
    ${M.map(m=>`<tr><td class="mono">${fmtD(m.data)}</td><td class="mv-${m.tipo}"><b>${MV_LABEL[m.tipo]||esc(m.tipo)}</b></td><td class="num">${Number(m.qtd)===0?"":((m.tipo==="entrada"||m.tipo==="reclass_in"||(m.tipo==="ajuste"&&m.qtd>0))?"+":"−")}${nf(Math.abs(m.qtd))}</td><td>${esc(m.motivo)}</td><td>${esc(m.destino)}</td><td>${esc(m.responsavel)}</td><td class="sub">${esc(m.obs||"")}${m.ids?` · ID ${esc(m.ids)}`:""}</td></tr>`).join("")||`<tr><td colspan="7" class="muted">Sem movimentações.</td></tr>`}
    </tbody></table></div>`;
   const ro=S.readonly;
-  const m=modal("Detalhes da amostra",body,`${ro||!FULL()?"":`<button type="button" class="btn" id="h_ed" style="margin-right:auto">Editar cadastro</button>`}${!ro&&FULL()&&r.saldo>0&&!r.descartada?`<button type="button" class="btn" id="h_rc">Reclassificar</button>`:""}${!ro&&FULL()&&!r.descartada?`<button type="button" class="btn" id="h_aj">Ajustar volumes e saldo</button>`:""}${!ro&&!r.descartada?`<button type="button" class="btn" id="h_lc">Mudar local</button>`:""}${io.ids.length?`<button type="button" class="btn" id="h_etq">🏷 Etiquetas</button>`:""}${!ro&&r.disp>0&&!r.descartada?`<button type="button" class="btn" id="h_fr">Fracionar</button>`:""}${!ro&&r.saldo>0&&!r.descartada?`<button type="button" class="btn" id="h_rt">Retirar</button>`:""}<button type="button" class="btn primary" data-close>Fechar</button>`,true);
+  const m=modal("Detalhes da amostra",body,`${ro||!FULL()?"":`<button type="button" class="btn" id="h_ed" style="margin-right:auto">Editar cadastro</button>`}${!ro&&FULL()&&r.saldo>0&&!r.descartada?`<button type="button" class="btn" id="h_rc">Reclassificar</button>`:""}${!ro&&FULL()&&!r.descartada?`<button type="button" class="btn" id="h_aj">Ajustar volumes e saldo</button>`:""}${!ro&&!r.descartada?`<button type="button" class="btn" id="h_lc">Mudar local</button>`:""}${io.ids.length?`<button type="button" class="btn" id="h_etq">🏷 Etiquetas</button>`:""}${!ro&&dispFrac(r)>0&&!r.descartada?`<button type="button" class="btn" id="h_fr">Fracionar</button>`:""}${!ro&&r.saldo>0&&!r.descartada?`<button type="button" class="btn" id="h_rt">Retirar</button>`:""}<button type="button" class="btn primary" data-close>Fechar</button>`,true);
   const fr=m.ov.querySelector("#h_fr"); if(fr) fr.onclick=()=>{ m.close(); formFrac(id); };
   const et=m.ov.querySelector("#h_etq"); if(et) et.onclick=()=>{ m.close(); formEtiquetas(id); };
+  const hf=m.ov.querySelector("#h_fab"); if(hf) hf.onclick=()=>{ m.close(); formDatasEnvase(id); };
   m.ov.addEventListener("click",ev=>{ const a=ev.target.closest(".hfr"), b=ev.target.closest(".hff"); if(a){ m.close(); formMov(id,"entrada",null,{fracId:(S.movs.find(x=>x.id===a.dataset.id)||{}).fracId}); }
     if(b){ m.close(); fecharFrac(b.dataset.id); } });
   const lc=m.ov.querySelector("#h_lc"); if(lc) lc.onclick=()=>{ m.close(); mudarLocal([id]); };
@@ -2414,9 +2527,9 @@ function lerControle(wb){
   /* resumo da aba ESTOQUE, se existir, só para conferência */
   const est={}; const wsE=wb.Sheets[wb.SheetNames.find(n=>norm(n)==="estoque")];
   if(wsE){ const A=XLSX.utils.sheet_to_json(wsE,{header:1,raw:true,defval:""}); const hi=A.findIndex(r=>norm(r[0])==="produto"&&norm(r[1])==="lote");
-    if(hi>=0){ const h=A[hi].map(norm); const ia=h.findIndex(x=>x.startsWith("estoque atual (un)")); if(ia>=0) for(const r of A.slice(hi+1)) if(r[0]&&r[1]) est[norm(r[0])+"|"+norm(r[1])]=Number(r[ia])||0; } }
+    if(hi>=0){ const h=A[hi].map(norm); const ia=h.findIndex(x=>x.startsWith("estoque atual (un)")); if(ia>=0) for(const r of A.slice(hi+1)) if(r[0]&&r[1]) est[norm(ptDe(r[0]))+"|"+norm(r[1])]=Number(r[ia])||0; } }
   const out=[];
-  for(const [k0,L] of lots){ const pe=Object.entries(L.pc).sort((a,b)=>b[1]-a[1])[0]; if(pe) L.produto=pe[0]; const k=norm(L.produto)+"|"+norm(L.lote); const saldo=Math.max(0,Math.round((L.ent-L.sai)*1000)/1000);
+  for(const [k0,L] of lots){ const pe=Object.entries(L.pc).sort((a,b)=>b[1]-a[1])[0]; if(pe) L.produto=pe[0]; L.produto=ptDe(L.produto); const k=norm(L.produto)+"|"+norm(L.lote); const saldo=Math.max(0,Math.round((L.ent-L.sai)*1000)/1000);
     const bs=[...L.b.values()].filter(x=>x.q>0); const st={ids:[],q:{},kg:{},emb:{}};
     entrarLinhas(st,bs.map(x=>({id:x.id,emb:x.emb,n:x.q,kg:Math.round(x.kg*1000)/1000})));
     const somaIds=bs.reduce((s,x)=>s+x.q,0);
@@ -2477,7 +2590,7 @@ async function aplicarControle(){
   if(!CTRL||!FULL()) return; const {C}=CTRL; const resp=$("#ct_resp").value; if(!resp){ toast("Selecione o responsável."); return; }
   const fazN=$("#ct_nov").checked, fazA=$("#ct_aj").checked; const tot=(fazN?C.novos.length:0)+(fazA?C.ajustes.length:0); if(!tot) return;
   confirmar("Aplicar atualização da planilha",`Serão ${fazN?`cadastrados ${C.novos.length} lotes novos`:""}${fazN&&fazA?" e ":""}${fazA?`ajustados ${C.ajustes.length} lotes`:""}, para o app ficar igual à planilha. Cada mudança fica registrada como lançamento confirmado, com o motivo “Atualização pela planilha de controle”.`,"Aplicar",async()=>{
-    LS.set("resp",resp); const prog=()=>$("#ct_prog"); let n=0, err=0; const dt=hoje(); const mot="Atualização pela planilha de controle";
+    LS.set("resp:"+(S.myId||""),resp); const prog=()=>$("#ct_prog"); let n=0, err=0; const dt=hoje(); const mot="Atualização pela planilha de controle";
     const tick=()=>{ n++; const p=prog(); if(p) p.textContent=`Gravando… ${n} de ${tot}`; };
     if(fazN) for(const L of C.novos){ try{
         const id=await store.addAmostra({produto:L.produto,lote:L.lote,mapa:mapaDe(L.produto),codigo:codigoDe(L.produto),fabricacao:L.fab,validade:L.val||(L.fab?mais2anos(L.fab):""),local:L.local,tipo:"Retenção",unidade:"un",responsavel:resp,
@@ -2519,7 +2632,10 @@ const qrEnc=k=>encodeURIComponent(k).replace(/%20/g,"+").replace(/%28/g,"(").rep
 const qrDec=k=>decodeURIComponent(String(k).replace(/\+/g," "));
 const qrUrl=(aid,key)=>`${location.origin}${location.pathname}#qr=${encodeURIComponent(aid)}~${qrEnc(key)}`;
 /* etiqueta em inglês: nome do produto em inglês (cadastro) e textos fixos em inglês */
-const prodEn=nome=>{ const p=PRODS().find(x=>norm(x.nome)===norm(nome)); return (p&&p.nomeEn)||nome||""; };
+/* data de envase/fabricação de um ID (envase que passa de um dia para outro); validade acompanha quando segue a regra de 2 anos */
+function datasId(r,key){ const f=((idsOf(r).fab)||{})[key]; if(!f||f===r.fabricacao) return {fab:r.fabricacao,val:r.validade};
+  const auto=!r.validade||(r.fabricacao&&r.validade===mais2anos(r.fabricacao)); return {fab:f,val:auto?mais2anos(f):r.validade}; }
+const prodEn=nome=>{ const p=PRODS().find(x=>norm(x.nome)===norm(nome)); return (p&&p.nomeEn)||enTab(nome)||nome||""; };
 const embEn=e=>String(e||"").replace(/saco valvulado/i,"Valve bag").replace(/frasco/i,"Bottle").replace(/pote/i,"Jar").replace(/^saco/i,"Bag");
 const tempEn=t=>/^(temperatura\s+)?ambiente/i.test(String(t||"").trim())?"Room temperature":t;
 function etqHTML(r,key){
@@ -2531,10 +2647,10 @@ function etqHTML(r,key){
     <div class="eh">${logo?`<img src="${logo}" alt="">`:""}<div style="min-width:0"><div class="en">${esc(C.empresa)}</div><div class="ea">${esc(C.endereco)}</div></div></div>
     <div class="ep${String(prodEn(r.produto)).length>46?" lg":""}">${esc(prodEn(r.produto))}</div>
     <div class="el">Sample of Lot: ${esc(lote)}</div>
-    <div class="em"><div class="ed"><div>Manufacturing Date: ${fmtD(r.fabricacao)}</div><div>Expiry Date: ${fmtD(r.validade)}</div><div>Storage Temperature: ${esc(tempEn(temp))}</div></div>
+    <div class="em"><div class="ed"><div>Manufacturing Date: ${fmtD(datasId(r,key).fab)}</div><div>Expiry Date: ${fmtD(datasId(r,key).val)}</div><div>Storage Temperature: ${esc(tempEn(temp))}</div></div>
       <div class="eq">${window.qrcode?qrSvg(qrUrl(r.id,key)):""}</div></div>
     <div class="ef"><div><div class="ew">Weight: ${kgU?String(Math.round(kgU*1000))+" g":"________ g"}</div>${mapa?`<div class="emp">MAPA Registration: ${esc(mapa)}</div>`:""}</div>
-      <div>${e?`<div class="eemb">${esc(embEn(e))}</div>`:""}<div class="ei">ID: ${esc(baseId(key,e))}</div></div></div>
+      <div><div class="ei">ID: ${esc(baseId(key,e))}</div></div></div>
   </div></div>`;
 }
 /* Frascos: etiqueta pequena (75 × 33 mm), 6 por etiqueta de 15 × 10 cm, como o modelo atual */
@@ -2547,7 +2663,7 @@ function etqPeqHTML(r,key){
   return `<div class="etqp${etqPorFolha()===4?" p4":""}"><div class="pb">
     <div class="pe">${esc(C.empresa)}</div><div class="pa">${esc(C.endereco)}</div>
     <div class="pp">${esc(prodEn(r.produto))}</div><div class="pl">Lot: ${esc(lote)}</div>
-    <div class="pf"><div class="pd"><div class="ps">Manufacturing Date: ${fmtD(r.fabricacao)}</div><div class="ps">Expiry Date: ${fmtD(r.validade)}</div><div class="pt">Storage Temperature: <span style="white-space:nowrap">${esc(tempEn(temp))}</span></div>${mapa?`<div class="pm">MAPA Registration: ${esc(mapa)}</div>`:""}</div>
+    <div class="pf"><div class="pd"><div class="ps">Manufacturing Date: ${fmtD(datasId(r,key).fab)}</div><div class="ps">Expiry Date: ${fmtD(datasId(r,key).val)}</div><div class="pt">Storage Temperature: <span style="white-space:nowrap">${esc(tempEn(temp))}</span></div>${mapa?`<div class="pm">MAPA Registration: ${esc(mapa)}</div>`:""}</div>
       <div class="pr"><div class="pi">ID: ${esc(baseId(key,e))}</div><div class="pw">Weight: ${kgU?String(Math.round(kgU*1000))+" g":"____ g"}</div></div>
       <div class="pq">${window.qrcode?qrSvg(qrUrl(r.id,key)):""}</div></div>
   </div></div>`;
@@ -2605,30 +2721,38 @@ async function formEtqLote(){
       <div class="sub" style="margin-top:4px">Uma etiqueta por volume de cada ID. Frascos saem no modelo pequeno, ${etqPorFolha()} por etiqueta de 15 × 10 cm, para recortar. Na janela de impressão: impressora de etiquetas, papel 100 × 150 mm, margens “Nenhuma” e escala 100%.</div></div>
     <div class="full"><div class="sub" style="margin-bottom:6px">Prévia da primeira etiqueta</div><div class="etqprev" id="el_prev"></div></div>`;
   const m=modal("Imprimir etiquetas",body,`<button type="button" class="btn" data-close>Fechar</button><button type="submit" class="btn primary" id="el_go">Imprimir</button>`,true);
-  const q=x=>m.ov.querySelector(x); const SEL=new Set(); let primeira=true;
-  const nEtq=r=>{ const io=idsOf(r); return io.ids.reduce((s,k)=>s+((io.q&&io.q[k])||1),0); };
+  const q=x=>m.ov.querySelector(x); const SEL=new Set(); const OFF={}; let primeira=true;
+  const offOf=id=>OFF[id]||(OFF[id]=new Set());
+  const keysSel=r=>idsOf(r).ids.filter(k=>!offOf(r.id).has(k));
+  const nEtq=r=>{ const io=idsOf(r); return keysSel(r).reduce((s,k)=>s+((io.q&&io.q[k])||1),0); };
   const lista=()=>{ const de=q("#el_de").value, ate=q("#el_ate").value, t=norm(q("#el_q").value.trim());
     return rows().filter(r=>!r.descartada&&idsOf(r).ids.length&&situCadastro(r.id)!=="recusada").filter(r=>{ const d=dLocal(r.criadoEm)||r.atual||""; return (!de||d>=de)&&(!ate||d<=ate)&&(!t||norm(r.lote+" "+r.produto).includes(t)); })
       .sort((a,b)=>String(a.criadoEm||"").localeCompare(String(b.criadoEm||""))); };
   const draw=()=>{ const L=lista(), imp=etqImpressas();
     if(primeira){ L.forEach(r=>{ if(!imp.has(r.id)) SEL.add(r.id); }); primeira=false; }
-    q("#el_list").innerHTML=L.length?L.map(r=>{ const sc=situCadastro(r.id); return `<label class="lchk"><input type="checkbox" class="elk" value="${r.id}"${SEL.has(r.id)?" checked":""}><span style="flex:1;min-width:0"><b>${esc(r.produto)}</b> · lote <b style="font-family:var(--mono)">${esc(r.lote)}</b><br><span class="sub">${idsOf(r).ids.map(k=>esc(idLabel(k,idsOf(r).q,null,idsOf(r).emb))).join(", ")}</span></span>
-        <span style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex:none"><b style="font-family:var(--mono)">${nEtq(r)} etq.</b>${sc==="pendente"?`<span class="sub" style="color:var(--warn)">⏳ aguardando confirmação</span>`:`<span class="sub" style="color:var(--ok)">✓ confirmado</span>`}${imp.has(r.id)?`<span class="sub">já impressa neste aparelho</span>`:""}</span></label>`; }).join("")
+    q("#el_list").innerHTML=L.length?L.map(r=>{ const sc=situCadastro(r.id); const io=idsOf(r); const on=SEL.has(r.id); const nk=keysSel(r).length;
+        return `<div class="elrow"><label class="elhead"><input type="checkbox" class="elk" value="${r.id}"${on?" checked":""} aria-label="Lote ${esc(r.lote)}: marcar ou desmarcar todos os IDs"><span style="flex:1;min-width:0"><b>${esc(r.produto)}</b> · lote <b style="font-family:var(--mono)">${esc(r.lote)}</b></span>
+          <span style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex:none"><b style="font-family:var(--mono)">${on?nEtq(r):0} etq.</b>${sc==="pendente"?`<span class="sub" style="color:var(--warn)">⏳ aguardando confirmação</span>`:`<span class="sub" style="color:var(--ok)">✓ confirmado</span>`}${imp.has(r.id)?`<span class="sub">já impressa neste aparelho</span>`:""}</span></label>
+          <div class="elids">${io.ids.map(k=>{ const ok=on&&!offOf(r.id).has(k); const e=io.emb[k]||""; const n=(io.q&&io.q[k])||1; return `<label class="elid${ok?"":" off"}" title="${esc(idLabel(k,io.q,io.kg,io.emb))}"><input type="checkbox" class="eli" data-a="${r.id}" data-k="${esc(k)}"${ok?" checked":""}>${esc(baseId(k,e))}${/frasco|pote/i.test(e)?`<span class="q">${esc(e)}</span>`:""}${n>1?`<span class="q">×${n}</span>`:""}</label>`; }).join("")}</div>
+          ${on&&nk<io.ids.length?`<div class="elhint">${nk} de ${io.ids.length} IDs marcados</div>`:on&&io.ids.length>1?`<div class="elhint">Toque nos IDs para desmarcar os que não quer imprimir.</div>`:""}</div>`; }).join("")
       :`<div class="sub" style="padding:12px">Nenhuma amostra cadastrada nesse período.</div>`;
-    const sel=L.filter(r=>SEL.has(r.id)); const tot=sel.reduce((s,r)=>s+nEtq(r),0);
+    const sel=L.filter(r=>SEL.has(r.id)&&keysSel(r).length); const tot=sel.reduce((s,r)=>s+nEtq(r),0);
     q("#el_sum").innerHTML=`${L.length} lote${L.length===1?"":"s"} no período · <b>${sel.length}</b> marcado${sel.length===1?"":"s"} · <b>${tot}</b> etiqueta${tot===1?"":"s"}`;
     q("#el_go").textContent=tot?`Imprimir ${tot} etiqueta${tot===1?"":"s"}`:"Imprimir"; q("#el_go").disabled=!tot;
     const box=q("#el_prev"); const r0=sel[0];
     if(!r0){ box.innerHTML=`<span class="sub">Marque pelo menos um lote.</span>`; box.style.height=""; return; }
-    const k0=idsOf(r0).ids[0]; box.innerHTML=etqPrevHTML(r0,k0); escalaPrev(box,ehFrasco(r0,k0)?2:1.1); };
-  m.ov.addEventListener("change",ev=>{ const c=ev.target.closest(".elk"); if(c){ if(c.checked) SEL.add(c.value); else SEL.delete(c.value); } draw(); });
+    const k0=keysSel(r0)[0]; box.innerHTML=etqPrevHTML(r0,k0); escalaPrev(box,ehFrasco(r0,k0)?2:1.1); };
+  m.ov.addEventListener("change",ev=>{ const c=ev.target.closest(".elk"); if(c){ if(c.checked){ SEL.add(c.value); offOf(c.value).clear(); } else SEL.delete(c.value); }
+    const ci=ev.target.closest(".eli"); if(ci){ const a=ci.dataset.a, k=ci.dataset.k, r=rows().find(x=>x.id===a); if(!SEL.has(a)){ SEL.add(a); const o=offOf(a); o.clear(); idsOf(r).ids.forEach(x=>{ if(x!==k) o.add(x); }); }
+      else { if(ci.checked) offOf(a).delete(k); else offOf(a).add(k); if(!keysSel(r).length){ SEL.delete(a); offOf(a).clear(); } } }
+    draw(); });
   q("#el_q").addEventListener("input",draw);
-  q("#el_all").onclick=()=>{ lista().forEach(r=>SEL.add(r.id)); draw(); };
+  q("#el_all").onclick=()=>{ lista().forEach(r=>{ SEL.add(r.id); offOf(r.id).clear(); }); draw(); };
   q("#el_new").onclick=()=>{ const imp=etqImpressas(); SEL.clear(); lista().forEach(r=>{ if(!imp.has(r.id)) SEL.add(r.id); }); draw(); };
   q("#el_none").onclick=()=>{ SEL.clear(); draw(); };
   setTimeout(draw,30);
   m.form.onsubmit=e=>{ e.preventDefault(); const sel=lista().filter(r=>SEL.has(r.id)); if(!sel.length) return; const ori=q("#el_ori").value; LS.set("etqOri",ori);
-    const items=[]; sel.forEach(r=>{ const io=idsOf(r); io.ids.forEach(k=>items.push({r,k,n:(io.q&&io.q[k])||1})); }); const {pages}=paginasEtq(items);
+    const items=[]; sel.forEach(r=>{ const io=idsOf(r); keysSel(r).forEach(k=>items.push({r,k,n:(io.q&&io.q[k])||1})); }); if(!items.length) return; const {pages}=paginasEtq(items);
     const imp=etqImpressas(); sel.forEach(r=>imp.add(r.id)); LS.set("etqPrint",JSON.stringify([...imp].slice(-2000)));
     m.close(); imprimirEtq(pages,ori); };
 }
@@ -2644,6 +2768,52 @@ function imprimirEtq(pages,ori){
 /* QR code lido pela câmera: abre o app em #qr=<amostra>~<ID> */
 var QR_PEND=(location.hash.match(/^#qr=([^~]+)~(.+)$/)||[]).slice(1).map(qrDec);
 window.addEventListener("hashchange",()=>{ const m=location.hash.match(/^#qr=([^~]+)~(.+)$/); if(m){ QR_PEND=[qrDec(m[1]),qrDec(m[2])]; render(); } });
+
+/* ---------- Leitor de QR code dentro do app (câmera do celular) ---------- */
+let _jsqr=null;
+const carregaJsQR=()=>_jsqr||(_jsqr=loadScript("https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js").catch(()=>loadScript("https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js")).then(()=>{ if(!window.jsQR) throw new Error("jsQR"); }).catch(e=>{ _jsqr=null; throw e; }));
+async function detectorQR(){
+  if("BarcodeDetector" in window){ try{ const f=await BarcodeDetector.getSupportedFormats(); if(f.includes("qr_code")){ const d=new BarcodeDetector({formats:["qr_code"]}); return async src=>{ const r=await d.detect(src); return r.length?r[0].rawValue:null; }; } }catch(e){} }
+  await carregaJsQR(); const cv=document.createElement("canvas"), cx=cv.getContext("2d",{willReadFrequently:true});
+  return async src=>{ const w=src.videoWidth||src.naturalWidth||src.width, h=src.videoHeight||src.naturalHeight||src.height; if(!w||!h) return null;
+    const k=Math.min(1,960/Math.max(w,h)); cv.width=Math.round(w*k); cv.height=Math.round(h*k); cx.drawImage(src,0,0,cv.width,cv.height);
+    const im=cx.getImageData(0,0,cv.width,cv.height); const r=window.jsQR(im.data,im.width,im.height,{inversionAttempts:"dontInvert"}); return r?r.data:null; };
+}
+/* texto lido → [amostra, chave do ID] */
+function qrDoTexto(t){ const m=String(t||"").match(/#qr=([^~\s]+)~(\S+)/); return m?[qrDec(m[1]),qrDec(m[2])]:null; }
+function lerQR(){
+  if(S.mode==="loading"||S.mode==="auth"){ toast("Entre no app antes de ler o QR code."); return; }
+  const body=`<div class="full"><div class="qrbox"><video id="qr_v" playsinline muted autoplay></video><div class="qrmira"><i id="qr_m"></i></div><div class="qrline" id="qr_l"></div></div>
+    <div class="qrmsg sub" id="qr_msg" role="status" aria-live="polite">Abrindo a câmera…</div>
+    <div class="toolbar" style="justify-content:center;gap:8px;margin-top:6px"><button type="button" class="btn sm" id="qr_luz" hidden>🔦 Lanterna</button><label class="btn sm" style="cursor:pointer">🖼 Ler de uma foto<input type="file" accept="image/*" id="qr_foto" hidden></label></div></div>`;
+  const m=modal("Ler QR code da etiqueta",body,`<button type="button" class="btn" data-close>Fechar</button>`);
+  const q=x=>m.ov.querySelector(x), msg=t=>{ const e=q("#qr_msg"); if(e) e.textContent=t; };
+  let stream=null, vivo=true, det=null, luz=false, ultimo="", ultT=0;
+  const parar=()=>{ vivo=false; if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; } };
+  const fechar0=m.close; m.close=()=>{ parar(); fechar0(); };
+  new MutationObserver((_,o)=>{ if(!document.body.contains(m.ov)){ parar(); o.disconnect(); } }).observe(document.body,{childList:true,subtree:true});
+  const achou=txt=>{ const par=qrDoTexto(txt);
+    if(!par){ if(txt!==ultimo||Date.now()-ultT>3000){ ultimo=txt; ultT=Date.now(); msg("Este QR code não é de uma etiqueta do app Amostras PA."); if(navigator.vibrate) navigator.vibrate([40,60,40]); } return false; }
+    if(!S.amostras.some(a=>a.id===par[0])){ msg("Amostra deste QR code não encontrada. Ela pode ter sido excluída."); return false; }
+    const mi=q("#qr_m"); if(mi) mi.classList.add("ok"); if(navigator.vibrate) navigator.vibrate(80);
+    parar(); setTimeout(()=>{ m.close(); qrAbrir(par[0],par[1]); },150); return true; };
+  q("#qr_foto").addEventListener("change",async ev=>{ const f=ev.target.files&&ev.target.files[0]; if(!f) return; msg("Lendo a foto…");
+    try{ det=det||await detectorQR(); const img=new Image(); img.src=URL.createObjectURL(f); await img.decode(); const t=await det(img); URL.revokeObjectURL(img.src);
+      if(!t){ msg("Não encontrei QR code na foto. Tente de mais perto, com a etiqueta inteira e sem reflexo."); return; } achou(t); }
+    catch(e){ msg("Não foi possível ler a foto."); } ev.target.value=""; });
+  (async()=>{
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ msg("Este navegador não libera a câmera. Use “Ler de uma foto”."); q("#qr_l").hidden=true; return; }
+    try{ stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}},audio:false}); }
+    catch(e){ q("#qr_l").hidden=true; msg(e&&e.name==="NotAllowedError"?"A câmera foi bloqueada. Libere a câmera para este site nas configurações do navegador (cadeado ao lado do endereço) ou use “Ler de uma foto”.":"Não foi possível abrir a câmera. Use “Ler de uma foto”."); return; }
+    if(!vivo){ parar(); return; }
+    const v=q("#qr_v"); v.srcObject=stream; try{ await v.play(); }catch(e){}
+    const tr=stream.getVideoTracks()[0]; try{ const cap=tr.getCapabilities&&tr.getCapabilities(); if(cap&&cap.torch){ const b=q("#qr_luz"); b.hidden=false; b.onclick=async()=>{ luz=!luz; try{ await tr.applyConstraints({advanced:[{torch:luz}]}); }catch(e){} }; } }catch(e){}
+    try{ det=await detectorQR(); }catch(e){ msg("Não foi possível carregar o leitor. Verifique a internet e tente de novo."); return; }
+    msg("Aponte a câmera para o QR code da etiqueta.");
+    const loop=async()=>{ if(!vivo) return; try{ if(v.readyState>=2){ const t=await det(v); if(t&&achou(t)) return; } }catch(e){} setTimeout(()=>requestAnimationFrame(loop),120); };
+    loop();
+  })();
+}
 function qrCheck(){ if(!QR_PEND||!QR_PEND.length||S.mode==="loading"||S.mode==="auth"||!S.amostras.length) return; const [aid,key]=QR_PEND; QR_PEND=[];
   try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){}
   setTimeout(()=>qrAbrir(aid,key),60); }
@@ -2658,7 +2828,7 @@ function qrAbrir(aid,key){
   const opc=ok?[...CATS_SAIDA.map(c=>[c,CAT_LABEL[c],CAT_COLOR[c]]),["Descarte",CAT_LABEL["Descarte"],CAT_COLOR["Descarte"]]]:[];
   const grade=ok?`<div class="full"><div class="sub" style="margin-bottom:8px">O que vai ser feito com esta amostra?</div>${venc?`<div class="sub" style="color:var(--bad);margin-bottom:8px">Amostra vencida: o normal é o descarte.</div>`:""}
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px">${opc.map(([c,l,cor])=>`<button type="button" class="btn qrop" data-c="${esc(c)}" style="justify-content:flex-start;text-align:left;border-left:5px solid ${cor};min-height:48px${venc&&c==="Descarte"?";font-weight:800":""}">${esc(l)}</button>`).join("")}
-    ${r.disp>0&&!venc?`<button type="button" class="btn qrop" data-c="__frac" style="justify-content:flex-start;text-align:left;border-left:5px solid #8a6a00;min-height:48px">🧪 Fracionar (abrir para o laboratório)</button>`:""}</div>
+    ${dispFrac(r)>0&&!venc?`<button type="button" class="btn qrop" data-c="__frac" style="justify-content:flex-start;text-align:left;border-left:5px solid #8a6a00;min-height:48px">🧪 Fracionar (abrir para o laboratório)</button>`:""}</div>
     <div class="sub" style="margin-top:8px">O lançamento já vem com o lote e o ID ${esc(baseId(key,e))}. ${precisaConfirmar("saida")?"Ele segue para a confirmação de quem tem acesso total.":""}</div></div>`:"";
   const aviso=resv?`<div class="full fropen">⏳ Este ID já está numa retirada <b>aguardando confirmação</b>. Espere a confirmação ou peça a quem tem acesso total para conferir no Painel.</div>`:"";
   const m=modal("Amostra lida pelo QR code",body+aviso+grade,`<button type="button" class="btn" id="qr_det">Detalhes do lote</button><button type="button" class="btn" id="qr_etq">🏷 Reimprimir etiqueta</button><button type="button" class="btn" data-close>Fechar</button>`,true);
@@ -2728,7 +2898,7 @@ function formWA(){
 /* ======================= Exportar ======================= */
 function exportMenu(){
   const de0=hoje().slice(0,8)+"01";
-  const sec=[["res","Resumo do estoque",true],["est","Estoque atual (lotes com saldo, IDs e embalagens)",true],["ven","Vencidas e a vencer",true],["mov","Movimentações do período",true],["frac","Fracionamentos aguardando os frascos",true]];
+  const sec=[["res","Resumo do estoque",true],["est","Estoque atual (lotes com saldo, IDs e embalagens)",true],["pes","Peso por amostra (cada ID com embalagem, volumes e peso)",false],["ven","Vencidas e a vencer",true],["mov","Movimentações do período",true],["frac","Fracionamentos aguardando os frascos",true]];
   const md=modal("Exportar relatório",`
     <div class="full" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">
       <label class="expopt"><input type="radio" name="ex_fmt" value="pdf" checked><span><b>Relatório em PDF</b><br><span class="sub">Pronto para imprimir, arquivar ou enviar por e-mail</span></span></label>
@@ -2789,6 +2959,11 @@ function filtroExp(f){ f=f||{}; const set=f.ids&&f.ids.length?new Set(f.ids):nul
   return {set,okA,okM,okL,txt,lotes,ativo:!!(set||pf)}; }
 const PDF_LIBS=["https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js","https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"];
 const loadScript=src=>new Promise((ok,ko)=>{ const t=document.createElement("script"); t.src=src; t.onload=ok; t.onerror=ko; document.head.appendChild(t); });
+/* linhas do detalhamento de peso por amostra (ID) */
+function pesoPorAmostra(R){ const out=[];
+  R.forEach(r=>{ const io=idsOf(r); io.ids.forEach(k=>{ const e=io.emb[k]||"", n=(io.q&&io.q[k])||1, kg=Number(io.kg[k])||0, d=datasId(r,k);
+    out.push({r,id:baseId(k,e),emb:e,n,kg,ku:n?kg/n:0,fab:d.fab,val:d.val}); }); });
+  return out; }
 async function gerarPDF(o){
   toast("Gerando o PDF…");
   try{ if(!window.jspdf) await loadScript(PDF_LIBS[0]); if(!window.jspdf.jsPDF.API.autoTable) await loadScript(PDF_LIBS[1]); }
@@ -2832,6 +3007,16 @@ async function gerarPDF(o){
       ativas.map(r=>{ const io=idsOf(r); return [r.produto,r.lote,r.tipo||"",fmtD(r.validade),r.descartada?"Descartada":r.saldo>0?(ST_LABEL[r.st]||""):"Sem saldo",`${nf(r.saldo)} ${r.unidade||"un"}`,fkg(kgOf(r)),r.local||"",io.ids.map(i=>idLabel(i,io.q,io.kg,io.emb)).join("; ")]; }),
       {0:{cellWidth:58},1:{cellWidth:20,fontStyle:"bold"},2:{cellWidth:24},3:{cellWidth:18},4:{cellWidth:18},5:{cellWidth:16,halign:"right"},6:{cellWidth:17,halign:"right"},7:{cellWidth:28},8:{cellWidth:"auto",fontSize:6.8}},
       {didParseCell:d=>{ if(d.section==="body"&&d.column.index===4){ const r=ativas[d.row.index]; if(r){ d.cell.styles.textColor=stCor(r.st); d.cell.styles.fontStyle="bold"; } } }});
+  }
+  if(o.pes){
+    const P=pesoPorAmostra(ativas); const tk=P.reduce((s,x)=>s+x.kg,0), tn=P.reduce((s,x)=>s+x.n,0);
+    titulo("Peso por amostra",`${P.length} ID${P.length===1?"":"s"} · ${nf(tn)} volume${tn===1?"":"s"} · ${fkg(tk)} kg`);
+    const body=[]; let lote=null, sk=0, sn=0; const fecha=()=>{ if(lote) body.push([{content:`Total do lote ${lote.lote}`,colSpan:5,styles:{fontStyle:"bold",halign:"right"}},{content:nf(sn),styles:{fontStyle:"bold",halign:"right"}},{content:fkg(sk),styles:{fontStyle:"bold",halign:"right"}},{content:"",colSpan:2}]); };
+    P.forEach(x=>{ if(lote!==x.r){ fecha(); lote=x.r; sk=0; sn=0; } sk+=x.kg; sn+=x.n;
+      body.push([x.r.produto,x.r.lote,x.id,x.emb,fmtD(x.fab),nf(x.n),fkg(x.kg),x.n>1&&x.kg?fkg(x.ku):"",fmtD(x.val)]); });
+    fecha();
+    tabela(["Produto","Lote","ID","Embalagem","Envase","Volumes","Peso (kg)","Peso/volume (kg)","Validade"],body,
+      {0:{cellWidth:80},1:{cellWidth:22,fontStyle:"bold"},2:{cellWidth:18,fontStyle:"bold"},3:{cellWidth:36},4:{cellWidth:20},5:{cellWidth:18,halign:"right"},6:{cellWidth:22,halign:"right"},7:{cellWidth:26,halign:"right"},8:{cellWidth:"auto"}});
   }
   if(o.ven){
     const V=ativas.filter(r=>r.st==="vencida"||r.st==="avencer").sort((a,b)=>String(a.validade).localeCompare(String(b.validade)));
@@ -2886,6 +3071,7 @@ async function exportar(f){
   const add=(name,data,cols)=>{ const ws=XLSX.utils.json_to_sheet(data.length?data:[{"":"Sem registros"}]); ws["!cols"]=cols.map(w=>({wch:w})); XLSX.utils.book_append_sheet(wb,ws,name); };
   const cw=[44,20,12,14,20,14,12,12,10,12,8,8,22,14,16,30];
   add("Estoque",est,cw);
+  add("Peso por amostra",pesoPorAmostra(R.filter(r=>FX.set?true:(r.saldo>0&&!r.descartada))).map(x=>({"Produto":x.r.produto,"Lote":x.r.lote,"ID":x.id,"Embalagem":x.emb,"Data de envase":fmtD(x.fab),"Validade":fmtD(x.val),"Volumes":x.n,"Peso total (kg)":Math.round(x.kg*1000)/1000,"Peso por volume (kg)":Math.round(x.ku*1000)/1000,"Local":x.r.local||""})),[44,14,10,20,14,12,9,15,18,16]);
   add("Vencidas",est.filter(x=>x["Situação"]==="Vencida"),cw);
   const cn=id=>{ const c=S.clientes.find(x=>x.id===id); return c?c:{}; };
   if(S.clientes.length) add("Clientes e laboratórios",S.clientes.slice().sort((a,b)=>a.nome.localeCompare(b.nome,"pt")).map(c=>({"Nome":c.nome,"Tipo":c.tipo||"Cliente","País":c.pais||"","Cidade":c.cidade||"","Contato":c.contato||"","E-mail / telefone":c.email||"","Observação":c.obs||""})),[28,18,14,18,20,26,30]);
