@@ -382,8 +382,8 @@ td>.rowacts{min-width:172px}
 .etqp .pp,.etqp .pl{font-size:2.85mm;line-height:1.15;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .etqp .pf{display:flex;gap:1.2mm;align-items:flex-end;flex:1;min-height:0;margin-top:.3mm}
 .etqp .pd{flex:1;min-width:0;line-height:1.28}.etqp .ps{font-size:2.05mm;white-space:nowrap}.etqp .pt{font-size:2.15mm;line-height:1.15}.etqp .pm{font-size:1.72mm;white-space:nowrap;margin-top:.4mm}
-.etqp .pr{text-align:right;white-space:nowrap;line-height:1.02;padding-bottom:.2mm}.etqp .pi{font-size:4.3mm}.etqp .pw{font-size:4.3mm;margin-top:1mm}
-.etqp .pq{width:14mm;height:14mm;flex:none}.etqp .pq svg{width:100%;height:100%;display:block}
+.etqp .pr{text-align:right;white-space:nowrap;line-height:1.02;padding-bottom:.2mm}.etqp .pi{font-size:3.9mm}.etqp .pw{font-size:3.9mm;margin-top:1mm}
+.etqp .pq{width:16.5mm;height:16.5mm;flex:none;margin:-2.4mm 0 0 0}.etqp .pq svg{width:100%;height:100%;display:block}
 .etqprev .etqp{transform-origin:top left;box-shadow:0 4px 18px rgba(0,0,0,.18)}
 .etqprev{background:var(--sunk);border-radius:12px;padding:12px;overflow:hidden}.etqprev .etq{transform-origin:top left;box-shadow:0 4px 18px rgba(0,0,0,.18);border-radius:2mm}
 #printArea{display:none}
@@ -904,7 +904,7 @@ const S = { role:"total", isOwner:false, myId:null, canW:null, acessos:{}, pesso
   fm:{ q:"", tipo:"", resp:"", de:"", ate:"", sit:"", dest:"" },
   fe:{ cat:"", q:"", foto:"", de:"", ate:"" } };
 let db=null, me=null, pendingRefresh=false;
-const APP_VERSAO="11/12/2026 07:50";
+const APP_VERSAO="11/12/2026 08:30";
 const FULL=()=>S.role==="total";
 /* ações críticas (exclusões, importações em massa, regras): só a proprietária */
 const OWN=()=>S.isOwner||S.mode!=="db";
@@ -2741,10 +2741,12 @@ const ETQ_DEF={porFolha:6,empresa:"MERI POBO AGROPECUÁRIA LTDA",endereco:"Estra
 const etqCfg=()=>({...ETQ_DEF,...(S.cfg.etq||{})});
 const armProd=nome=>{ const p=PRODS().find(x=>norm(x.nome)===norm(nome)); if(p&&p.arm) return p.arm; return /(ass[eé]ptic|asept|ambiente)/i.test(nome||"")?"ambiente":"congelado"; };
 const QR_LIB="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js";
-const qrSvg=txt=>{ const q=qrcode(0,"L"); q.addData(txt); q.make(); const n=q.getModuleCount(); let d=""; for(let y=0;y<n;y++) for(let x=0;x<n;x++) if(q.isDark(y,x)) d+=`M${x} ${y}h1v1h-1z`;
+const qrSvg=txt=>{ const q=qrcode(0,"L"); q.addData(txt,/^[0-9A-Z $%*+\-.\/:]*$/.test(txt)?"Alphanumeric":"Byte"); q.make(); const n=q.getModuleCount(); let d=""; for(let y=0;y<n;y++) for(let x=0;x<n;x++) if(q.isDark(y,x)) d+=`M${x} ${y}h1v1h-1z`;
   return `<svg viewBox="-1 -1 ${n+2} ${n+2}" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" aria-hidden="true"><path d="${d}" fill="#000"/></svg>`; };
 const qrEnc=k=>encodeURIComponent(k).replace(/%20/g,"+").replace(/%28/g,"(").replace(/%29/g,")").replace(/%2C/gi,",");
 const qrDec=k=>decodeURIComponent(String(k).replace(/\+/g," "));
+/* código curto para etiquetas pequenas: MP:<amostra>:<ID> (QR com poucos módulos, lido pelo leitor do app) */
+const qrCurto=(aid,key,e)=>`MP:${String(aid).toUpperCase()}:${String(baseId(key,e||"")).toUpperCase()}`;
 const qrUrl=(aid,key)=>`${location.origin}${location.pathname}#qr=${encodeURIComponent(aid)}~${qrEnc(key)}`;
 /* etiqueta em inglês: nome do produto em inglês (cadastro) e textos fixos em inglês */
 /* data de envase/fabricação de um ID (envase que passa de um dia para outro); validade acompanha quando segue a regra de 2 anos */
@@ -2780,7 +2782,7 @@ function etqPeqHTML(r,key){
     <div class="pp">${esc(prodEn(r.produto))}</div><div class="pl">Lot: ${esc(lote)}</div>
     <div class="pf"><div class="pd"><div class="ps">Manufacturing Date: ${fmtD(datasId(r,key).fab)}</div><div class="ps">Expiry Date: ${fmtD(datasId(r,key).val)}</div><div class="pt">Storage Temperature: <span style="white-space:nowrap">${esc(tempEn(temp))}</span></div>${mapa?`<div class="pm">MAPA Registration: ${esc(mapa)}</div>`:""}</div>
       <div class="pr"><div class="pi">ID: ${esc(baseId(key,e))}</div><div class="pw">Weight: ${kgU?String(Math.round(kgU*1000))+" g":"____ g"}</div></div>
-      <div class="pq">${window.qrcode?qrSvg(qrUrl(r.id,key)):""}</div></div>
+      <div class="pq">${window.qrcode?qrSvg(qrCurto(r.id,key,e)):""}</div></div>
   </div></div>`;
 }
 const etqPrevHTML=(r,k)=>ehFrasco(r,k)?etqPeqHTML(r,k):etqHTML(r,k);
@@ -2897,7 +2899,11 @@ async function detectorQR(){
     const im=cx.getImageData(0,0,cv.width,cv.height); const r=window.jsQR(im.data,im.width,im.height,{inversionAttempts:"dontInvert"}); return r?r.data:null; };
 }
 /* texto lido → [amostra, chave do ID] */
-function qrDoTexto(t){ const m=String(t||"").match(/#qr=([^~\s]+)~(\S+)/); return m?[qrDec(m[1]),qrDec(m[2])]:null; }
+function qrDoTexto(t){ t=String(t||"").trim(); const m=t.match(/#qr=([^~\s]+)~(\S+)/); if(m) return [qrDec(m[1]),qrDec(m[2])];
+  const c=t.match(/^MP:([0-9A-Z]+):(.+)$/i); if(!c) return null;
+  const a=S.amostras.find(x=>String(x.id).toUpperCase()===c[1].toUpperCase()); if(!a) return [c[1],c[2]];
+  const io=idsOf(a), cod=c[2].trim().toUpperCase(); const L=io.ids.filter(k=>String(baseId(k,io.emb[k]||"")).toUpperCase()===cod);
+  const k=L.find(k=>/frasco|pote/i.test(io.emb[k]||""))||L[0]; return [a.id,k||c[2]]; }
 function lerQR(){
   if(S.mode==="loading"||S.mode==="auth"){ toast("Entre no app antes de ler o QR code."); return; }
   const body=`<div class="full"><div class="qrbox"><video id="qr_v" playsinline muted autoplay></video><div class="qrmira"><i id="qr_m"></i></div><div class="qrline" id="qr_l"></div></div>
