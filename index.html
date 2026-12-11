@@ -904,7 +904,7 @@ const S = { role:"total", isOwner:false, myId:null, canW:null, acessos:{}, pesso
   fm:{ q:"", tipo:"", resp:"", de:"", ate:"", sit:"", dest:"" },
   fe:{ cat:"", q:"", foto:"", de:"", ate:"" } };
 let db=null, me=null, pendingRefresh=false;
-const APP_VERSAO="11/12/2026 08:30";
+const APP_VERSAO="11/12/2026 08:40";
 const FULL=()=>S.role==="total";
 /* ações críticas (exclusões, importações em massa, regras): só a proprietária */
 const OWN=()=>S.isOwner||S.mode!=="db";
@@ -2801,7 +2801,7 @@ async function formEtiquetas(id,pre){
   const io=idsOf(r); if(!io.ids.length){ toast("Este lote não tem IDs registrados para gerar etiquetas."); return; }
   const preset=pre&&pre.length?new Set(pre):null; const orient=LS.get("etqOri","pais");
   const body=`<div class="ref full"><div><div class="prod">${esc(r.produto)}</div><div class="sub">Lote <span class="lote">${esc(r.lote)}</span> · validade ${fmtD(r.validade)}</div></div><div>${pill(r.st)}</div></div>
-    <div class="full"><div class="sub" style="margin-bottom:6px">Etiquetas a imprimir · uma por volume</div><div class="lchkbox" style="max-height:240px;overflow:auto">
+    <div class="full"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px"><div class="sub" style="flex:1">Etiquetas a imprimir · uma por volume · <b id="et_cnt"></b></div><button type="button" class="btn sm" id="et_all">Marcar todas</button><button type="button" class="btn sm" id="et_none">Desmarcar todas</button></div><div class="lchkbox" style="max-height:240px;overflow:auto">
       ${io.ids.map(k=>{ const un=(io.q&&io.q[k])||1; const on=preset?preset.has(k):true; return `<label class="lchk"><input type="checkbox" class="etk" value="${esc(k)}"${on?" checked":""}><span style="flex:1;font-family:var(--mono)">${esc(idLabel(k,io.q,io.kg,io.emb))}</span><input type="number" class="etn" data-k="${esc(k)}" min="1" max="99" value="${un}" aria-label="Cópias de ${esc(k)}" style="width:64px;min-height:34px;text-align:right"></label>`; }).join("")}
     </div></div>
     <div class="field full"><label for="et_ori">Formato da impressora</label><select id="et_ori"><option value="pais"${orient==="pais"?" selected":""}>15 × 10 cm deitada (como a etiqueta atual)</option><option value="ret"${orient==="ret"?" selected":""}>10 × 15 cm em pé (o app gira a etiqueta)</option></select>
@@ -2813,6 +2813,10 @@ async function formEtiquetas(id,pre){
   const prev=()=>{ const L=lista(); const box=q("#et_prev"); const tot=L.reduce((s,x)=>s+x.n,0); q("#et_go").textContent=tot?`Imprimir ${tot} etiqueta${tot===1?"":"s"}`:"Imprimir"; q("#et_go").disabled=!tot;
     if(!L.length){ box.innerHTML=`<span class="sub">Marque pelo menos um ID.</span>`; box.style.height=""; return; }
     box.innerHTML=etqPrevHTML(r,L[0].k); escalaPrev(box,ehFrasco(r,L[0].k)?2:1.3); };
+  const cnt=()=>{ const L=[...m.ov.querySelectorAll(".etk")]; const n=L.filter(c=>c.checked).length; const e=m.ov.querySelector("#et_cnt"); if(e) e.textContent=`${n} de ${L.length} marcadas`; };
+  const marca=v=>{ m.ov.querySelectorAll(".etk").forEach(c=>c.checked=v); cnt(); prev(); };
+  m.ov.querySelector("#et_all").onclick=()=>marca(true); m.ov.querySelector("#et_none").onclick=()=>marca(false);
+  m.ov.addEventListener("change",cnt); cnt();
   m.ov.addEventListener("change",prev); m.ov.addEventListener("input",ev=>{ if(ev.target.classList.contains("etn")) prev(); });
   setTimeout(prev,30); window.addEventListener("resize",prev,{once:true});
   m.form.onsubmit=e=>{ e.preventDefault(); const L=lista(); if(!L.length) return; const ori=q("#et_ori").value; LS.set("etqOri",ori);
