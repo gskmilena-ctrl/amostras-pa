@@ -904,7 +904,7 @@ const S = { role:"total", isOwner:false, myId:null, canW:null, acessos:{}, pesso
   fm:{ q:"", tipo:"", resp:"", de:"", ate:"", sit:"", dest:"" },
   fe:{ cat:"", q:"", foto:"", de:"", ate:"" } };
 let db=null, me=null, pendingRefresh=false;
-const APP_VERSAO="11/12/2026 08:40";
+const APP_VERSAO="12/12/2026 09:30";
 const FULL=()=>S.role==="total";
 /* ações críticas (exclusões, importações em massa, regras): só a proprietária */
 const OWN=()=>S.isOwner||S.mode!=="db";
@@ -1246,6 +1246,7 @@ document.getElementById("ibSkin").addEventListener("click",()=>document.getEleme
 document.getElementById("ibBell").addEventListener("click",()=>{ setTab("vencidas"); window.scrollTo(0,0); });
 document.getElementById("ibWa").addEventListener("click",()=>formWA());
 document.getElementById("ibQr").addEventListener("click",()=>lerQR());
+document.addEventListener("change",e=>{ if(e.target&&e.target.id==="notifsel"){ LS.set("notifModo:"+(S.myId||""),e.target.value); toast("Preferência de avisos salva neste aparelho"); } });
 { const v=document.getElementById("appVer"); if(v) v.textContent="Versão "+APP_VERSAO; }
 document.getElementById("btnQr").addEventListener("click",()=>lerQR());
 document.getElementById("ibExport").addEventListener("click",()=>exportMenu());
@@ -1382,6 +1383,54 @@ function confLinha(m){ if(!m.status||m.status==="confirmada"){ return m.confirma
   if(m.status==="recusada") return `<div class="mmeta" style="color:var(--bad)">Recusada por ${esc(m.recusadoNome||m.recusadoPor||"")}: ${esc(m.recusaMotivo||"")}</div>`;
   return `<div class="mmeta" style="color:var(--warn)">Lançada por ${esc(quemLancou(m))} · aguardando confirmação</div><div class="macts">${podeConfirmar(m)?`<button class="btn sm primary" data-act="confmov" data-id="${m.id}">Confirmar</button><button class="btn sm danger" data-act="recmov" data-id="${m.id}">Recusar</button>`:""}${m.por===S.myId&&!podeConfirmar(m)?`<button class="btn sm" data-act="canmov" data-id="${m.id}">Cancelar lançamento</button>`:""}</div>`; }
 /* lembrete mensal de backup (só a proprietária) */
+
+/* ---------- Avisos de movimentação (neste aparelho) ---------- */
+const NOTIF_MODOS={todas:"Todas as movimentações",pendentes:"Só as que aguardam minha confirmação",minhas:"Só o que acontece com os meus lançamentos (confirmados / recusados)",off:"Desligados"};
+const notifModo=()=>LS.get("notifModo:"+(S.myId||""),"")||(FULL()?"todas":"minhas");
+let MOV_VISTOS=null;
+function avisarMovs(antes,L){
+  if(S.mode!=="db") return;
+  if(!MOV_VISTOS){ MOV_VISTOS=new Map(L.map(m=>[m.id,m.status||""])); return; }
+  const modo=notifModo(); const msgs=[];
+  for(const m of L){
+    const st0=MOV_VISTOS.get(m.id); MOV_VISTOS.set(m.id,m.status||"");
+    if(modo==="off") continue;
+    const quem=m.porNome||"Alguém", tipo=MV_LABEL[m.tipo]||m.tipo, onde=`${m.produto} · lote ${m.lote}`, q=`${nf(Number(m.qtd)||0)} ${S.amostras.find(a=>a.id===m.amostraId)?.unidade||"un"}`;
+    if(st0===undefined){ // lançamento novo
+      if(m.por===S.myId) continue;
+      if(modo==="minhas") continue;
+      const pend=m.status==="pendente"&&podeConfirmar(m);
+      if(modo==="pendentes"&&!pend) continue;
+      msgs.push({t:`${tipo}: ${q}${m.motivo?" · "+m.motivo:""}`,b:`${quem} · ${onde}${m.hora?" · "+m.hora:""}${pend?"\nAguardando sua confirmação":""}`,tag:m.id,pend});
+    } else if(st0==="pendente"&&(m.status==="confirmada"||m.status==="recusada")&&m.por===S.myId&&modo!=="off"){
+      msgs.push({t:`${m.status==="confirmada"?"Confirmado ✓":"Recusado ✕"}: ${tipo} de ${q}`,b:`${onde} · ${q}${m.status==="recusada"&&m.recusaMotivo?"\nMotivo: "+m.recusaMotivo:""}${m.status==="confirmada"&&m.confirmadoNome?"\npor "+m.confirmadoNome:""}${m.status==="recusada"&&m.recusadoNome?"\npor "+m.recusadoNome:""}`,tag:m.id+"_st"});
+    }
+  }
+  if(!msgs.length) return;
+  const lista=msgs.length>4?[{t:`${msgs.length} novas movimentações`,b:msgs.slice(0,3).map(x=>x.t).join("\n")+"\n…",tag:"lote_"+Date.now(),pend:msgs.some(x=>x.pend)}]:msgs;
+  lista.forEach(x=>notificar(x.t,x.b,x.tag));
+}
+async function notificar(titulo,corpo,tag){
+  toast(`🔔 ${titulo} — ${corpo.split("\n")[0]}`);
+  try{ if(navigator.vibrate) navigator.vibrate([60,40,60]); }catch(e){}
+  if(!("Notification" in window)||Notification.permission!=="granted") return;
+  const op={body:corpo,tag,icon:"icones/icone-192.png",badge:"icones/icone-192.png",data:{url:location.href.split("#")[0]}};
+  try{ const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration(); if(reg){ await reg.showNotification(titulo,op); return; } }catch(e){}
+  try{ new Notification(titulo,op); }catch(e){}
+}
+async function pedirPermNotif(){
+  if(!("Notification" in window)){ toast("Este navegador não mostra notificações. Os avisos aparecem dentro do app."); return; }
+  const r=await Notification.requestPermission(); refresh(true);
+  toast(r==="granted"?"Notificações ativadas neste aparelho":"Notificações não permitidas. Libere nas configurações do navegador/app.");
+}
+function painelNotif(){
+  if(S.mode!=="db") return ""; const perm=("Notification" in window)?Notification.permission:"indisponivel"; const modo=notifModo();
+  return `<div class="panel"><h2>Avisos de movimentação <small>neste aparelho</small></h2>
+    <p class="sub" style="margin:0 0 10px">Com o app aberto (mesmo minimizado no computador), cada movimentação nova aparece como aviso. Cada pessoa escolhe no próprio aparelho.</p>
+    <div class="toolbar"><div class="field grow"><label for="notifsel">Avisar sobre</label><select id="notifsel">${Object.entries(NOTIF_MODOS).filter(([k])=>FULL()||k!=="pendentes").map(([k,l])=>`<option value="${k}"${k===modo?" selected":""}>${l}</option>`).join("")}</select></div>
+    ${perm==="granted"?`<span class="pill st-ok" style="align-self:flex-end;margin-bottom:8px">Notificações do aparelho ativas</span>`:perm==="denied"?`<span class="sub" style="align-self:flex-end;color:var(--warn)">Bloqueadas no navegador: libere no cadeado ao lado do endereço (ou nas configurações do app no celular).</span>`:perm==="indisponivel"?`<span class="sub" style="align-self:flex-end">Este navegador não tem notificações; os avisos aparecem dentro do app.</span>`:`<button type="button" class="btn primary" data-act="notifperm" style="align-self:flex-end">🔔 Permitir notificações</button>`}
+    <button type="button" class="btn" data-act="notiftest" style="align-self:flex-end">Testar aviso</button></div></div>`;
+}
 function painelBackup(){
   if(!S.isOwner||S.mode!=="db") return ""; const u=S.cfg.ultimoBackup||""; const d=u?diasDesde(u):null;
   if(d!==null&&d<30) return "";
@@ -1572,7 +1621,7 @@ function dataPainel(){
   const saidas=saidasAll();
   const hn=S.hist.reduce((s,x)=>s+(Number(x.qtd)||0),0);
   const hnote=hn?`<p class="sub" style="margin:0">Inclui ${nf(hn)} unidades retiradas antes do app (histórico mensal da planilha, só dos lotes válidos importados).</p>`:"";
-  return instalarCard() + painelBackup() + painelConf() + painelWA() + mobQuick() + kpis(ativas.length,un,prods,av.length,vc.length,ativas.reduce((s,r)=>s+kgOf(r),0)) + `
+  return instalarCard() + (S.mode==="db"&&("Notification" in window)&&Notification.permission==="default"&&!LS.get("notifPerg","")?`<div class="panel"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between"><div><h2 style="margin:0 0 4px">🔔 Avisos de movimentação</h2><div class="sub">Receba um aviso neste aparelho sempre que alguém lançar uma movimentação${FULL()?" ou quando houver algo para você confirmar":" e quando seus lançamentos forem confirmados"}.</div></div><div style="display:flex;gap:8px"><button type="button" class="btn" data-act="notifdepois">Agora não</button><button type="button" class="btn primary" data-act="notifperm">Ativar avisos</button></div></div></div>`:"") + painelBackup() + painelConf() + painelWA() + mobQuick() + kpis(ativas.length,un,prods,av.length,vc.length,ativas.reduce((s,r)=>s+kgOf(r),0)) + `
   <div class="grid2">
     <div class="panel">
       <h2>Retiradas por mês <small>unidades retiradas para análise e envios, últimos 12 meses</small></h2>
@@ -1917,6 +1966,7 @@ function dataCadastros(){
   ${S.mode==="db"&&S.isOwner?`<div class="panel"><h2>Confirmação de movimentações <small>quem confere os lançamentos</small></h2>
     <p class="sub" style="margin:0">Lançamentos que precisam de confirmação ficam “Aguardando confirmação” e só mexem no saldo depois que alguém com <b>acesso total</b> confirma. Quem lançou não confirma o próprio lançamento (a proprietária pode). Ajustes e reclassificações, feitos só por acesso total, entram confirmados.</p>
     <div class="toolbar"><div class="field grow"><label for="cfgconf">Exigir confirmação em</label><select id="cfgconf"${ro?" disabled":""}>${Object.entries(CONF_LABEL).map(([v,l])=>`<option value="${v}"${(S.cfg.confirmacao||"todos")===v?" selected":""}>${l}</option>`).join("")}</select></div><button class="btn" data-act="saveconf"${ro?" disabled":""}>Salvar</button></div></div>`:""}
+  ${painelNotif()}
   ${(()=>{ const c=waCfg(); const f=(id,l,v,extra)=>`<div class="field" style="flex:1 1 170px"><label for="${id}">${l}</label><input id="${id}" inputmode="decimal" value="${esc(String(v).replace(".",","))}"${ro?" disabled":""}${extra||""}></div>`;
     return `<div class="panel"><h2>Avisos pelo WhatsApp <small>o que entra na mensagem de alertas</small></h2>
     <p class="sub" style="margin:0">Use o botão <b>Enviar pelo WhatsApp</b> no Painel. O app monta a mensagem e abre o WhatsApp para enviar ao grupo ou contato escolhido. O prazo de vencimento é o do quadro <b>Alerta de vencimento</b>.</p>
@@ -1973,6 +2023,9 @@ $("#main").addEventListener("click", async e=>{
   if(act==="mais"){ MOBLIM[b.dataset.k]+=40; refresh(true); return; }
   if(act==="qnova"){ $("#btnNova").click(); return; }
   if(act==="qscan"){ lerQR(); return; }
+  if(act==="notifperm"){ LS.set("notifPerg","1"); pedirPermNotif(); return; }
+  if(act==="notifdepois"){ LS.set("notifPerg","1"); refresh(true); return; }
+  if(act==="notiftest"){ notificar("Teste de aviso","Assim vai aparecer cada nova movimentação · Amostras PA","teste"); return; }
   if(act==="qret"){ $("#btnRetirar").click(); return; }
   if(act==="nova") formAmostra();
   else if(act==="gotab") setTab(b.dataset.tab);
@@ -3344,7 +3397,7 @@ function subscribeData(){
   const onErr=e=>{ console.error(e); if(e&&e.code==="permission-denied") return; S.mode="error"; render(); };
   const col=(c,fn)=>DATA_SUBS.push(db.collection(c).onSnapshot(s=>{ fn(s.docs.map(d=>({id:d.id,...d.data()}))); refresh(); },onErr));
   const doc=(p,fn)=>DATA_SUBS.push(db.doc(p).onSnapshot(s=>{ fn(s.exists?s.data():null); refresh(); },onErr));
-  col("amostras",L=>S.amostras=L); col("movs",L=>S.movs=L); col("clientes",L=>S.clientes=L);
+  col("amostras",L=>S.amostras=L); col("movs",L=>{ try{ avisarMovs(S.movs,L); }catch(e){ console.warn(e); } S.movs=L; }); col("clientes",L=>S.clientes=L);
   col("pessoas",L=>S.pessoas=L);
   col("legado",L=>{ const pick=pre=>L.filter(d=>d.id.startsWith(pre)).sort((a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true})).flatMap(d=>d.lista||[]);
     S.envh=pick("envios_"); S.hist=pick("historico_"); });
