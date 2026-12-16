@@ -914,7 +914,7 @@ const S = { role:"total", isOwner:false, myId:null, canW:null, acessos:{}, pesso
   fm:{ q:"", tipo:"", resp:"", de:"", ate:"", sit:"", dest:"" },
   fe:{ cat:"", q:"", foto:"", de:"", ate:"" } };
 let db=null, me=null, pendingRefresh=false;
-const APP_VERSAO="16/12/2026 09:30";
+const APP_VERSAO="16/12/2026 09:40";
 const FULL=()=>S.role==="total";
 /* ações críticas (exclusões, importações em massa, regras): só a proprietária */
 const OWN=()=>S.isOwner||S.mode!=="db";
@@ -1300,6 +1300,8 @@ document.addEventListener("focusout",()=>{ setTimeout(()=>{ if(pendingRefresh) r
 
 
 /* ======================= Local de armazenamento ======================= */
+/* locais cadastrados em Cadastros → Localizações (listas de escolha) */
+const LOCAIS_CAD=()=>[...new Set((S.cfg.locais||[]).map(x=>String(x).trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"pt"));
 const LOCAIS=()=>[...new Set([...(S.cfg.locais||[]),...S.amostras.map(a=>a.local).filter(Boolean)])].sort((a,b)=>a.localeCompare(b,"pt"));
 function mudarLocal(ids){
   if(S.readonly){ toast("Seu acesso é só de visualização."); return; }
@@ -1311,7 +1313,7 @@ function mudarLocal(ids){
   const body=`${single?`<div class="ref full"><div><div class="prod">${esc(r0.produto)}</div><div class="sub">Lote <span class="lote">${esc(r0.lote)}</span> · ${nf(r0.saldo)} ${esc(r0.unidade||"un")}</div></div><div><div class="sub">Local atual</div><b>${esc(r0.local||"sem local")}</b></div></div>`
       :`<div class="field full"><label for="ml_de">Lotes que estão em</label><select id="ml_de">${locs.map(l=>`<option${l===de0?" selected":""}>${esc(l)}</option>`).join("")}<option value="">(sem local definido)</option></select></div>
         <div class="full"><div class="lchkbox" id="ml_list">${chk(de0)}</div></div>`}
-    <div class="field full"><label for="ml_para">Novo local *</label><input id="ml_para" list="ml_dl" placeholder="Escolha ou digite um local novo" autocomplete="off"><datalist id="ml_dl">${locs.map(l=>`<option value="${esc(l)}">`).join("")}</datalist></div>
+    <div class="field full"><label for="ml_para">Novo local *</label><input id="ml_para" list="ml_dl" placeholder="Escolha ou digite um local novo" autocomplete="off"><datalist id="ml_dl">${LOCAIS_CAD().map(l=>`<option value="${esc(l)}">`).join("")}</datalist></div>
     <div class="field"><label for="ml_data">Data * · Hora</label><div class="dhora"><input id="ml_data" type="date" value="${hoje()}">${campoHora("ml_hora")}</div></div>
     <div class="field"><label for="ml_resp">Responsável *</label><select id="ml_resp">${opts(S.cfg.analistas,lastResp(),"Selecione")}</select></div>
     <div class="field full"><label for="ml_obs">Motivo / observação</label><input id="ml_obs" placeholder="ex.: manutenção do container, reorganização da câmara"></div>
@@ -2193,7 +2195,7 @@ function formAmostra(a){
   const toPT=v=>D2P[norm(v)]||String(v||"").trim();
   const prodIni=a.produto?(()=>{ const p=P0.find(x=>norm(x.nome)===norm(a.produto)); return p?dispOf(p):a.produto; })():"";
   const prods=P0.map(dispOf).sort((x,y)=>x.localeCompare(y,"en"));
-  const locs=[...S.cfg.locais,...S.amostras.map(x=>x.local)];
+  const locs=LOCAIS_CAD();
   const body=`
    <div class="field full"><label for="a_prod">Produto *</label><input id="a_prod" list="dlp" required value="${esc(prodIni)}" placeholder="Product name (English)" autocomplete="off">${dl("dlp",prods)}</div>
    <div class="field"><label for="a_mapa">Registro MAPA</label><input id="a_mapa" value="${esc(a.mapa)}" style="font-family:var(--mono)"></div>
