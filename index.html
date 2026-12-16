@@ -281,6 +281,16 @@ td>.rowacts{min-width:172px}
 .appver{font-size:11.5px;color:var(--muted);order:99;margin-top:4px}
 .dhora{display:flex;gap:6px}.dhora input[type=date]{flex:1;min-width:0}.dhora .mvhora{flex:0 0 112px;width:112px}
 .mvids{white-space:normal;max-width:230px;overflow-wrap:anywhere;line-height:1.35}
+.filtroativo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 12px;margin-bottom:8px;border-radius:10px;background:var(--surface2);font-size:14px}
+.atalhos{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.atalho{display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px;border-radius:var(--rc);border:1px solid var(--line);border-left:4px solid var(--c);background:var(--surface);color:var(--ink);cursor:pointer;font:inherit;transition:transform .12s,box-shadow .12s,background .12s}
+.atalho:hover,.atalho:focus-visible{background:var(--surface2);box-shadow:0 4px 14px rgba(0,0,0,.10);transform:translateY(-1px)}
+.atalho .ai{font-size:22px;line-height:1;flex:none}
+.atalho .at{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.atalho .at b{font-size:14px}.atalho .at small{font-size:12px;color:var(--muted)}
+.atalho .an{font:700 22px/1 var(--mono);color:var(--c);flex:none}
+.atalho.zero{opacity:.6}.atalho.zero .an{color:var(--muted)}
+.kpil{cursor:pointer;transition:background .12s}.kpil:hover,.kpil:focus-visible{background:var(--surface2)}
+@media (max-width:700px){.atalhos{grid-template-columns:minmax(0,1fr)}}
 .elrow{padding:10px 12px;border-top:1px solid var(--line)}.elrow:first-child{border-top:0}
 .elhead{display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:13.5px}
 .elids{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0 28px}
@@ -904,7 +914,7 @@ const S = { role:"total", isOwner:false, myId:null, canW:null, acessos:{}, pesso
   fm:{ q:"", tipo:"", resp:"", de:"", ate:"", sit:"", dest:"" },
   fe:{ cat:"", q:"", foto:"", de:"", ate:"" } };
 let db=null, me=null, pendingRefresh=false;
-const APP_VERSAO="12/12/2026 09:30";
+const APP_VERSAO="16/12/2026 09:10";
 const FULL=()=>S.role==="total";
 /* ações críticas (exclusões, importações em massa, regras): só a proprietária */
 const OWN=()=>S.isOwner||S.mode!=="db";
@@ -1246,6 +1256,7 @@ document.getElementById("ibSkin").addEventListener("click",()=>document.getEleme
 document.getElementById("ibBell").addEventListener("click",()=>{ setTab("vencidas"); window.scrollTo(0,0); });
 document.getElementById("ibWa").addEventListener("click",()=>formWA());
 document.getElementById("ibQr").addEventListener("click",()=>lerQR());
+document.addEventListener("keydown",e=>{ const t=e.target; if((e.key==="Enter"||e.key===" ")&&t&&t.matches&&t.matches('[role="button"][data-act]')){ e.preventDefault(); t.click(); } });
 document.addEventListener("change",e=>{ if(e.target&&e.target.id==="notifsel"){ LS.set("notifModo:"+(S.myId||""),e.target.value); toast("Preferência de avisos salva neste aparelho"); } });
 { const v=document.getElementById("appVer"); if(v) v.textContent="Versão "+APP_VERSAO; }
 document.getElementById("btnQr").addEventListener("click",()=>lerQR());
@@ -1622,6 +1633,7 @@ function dataPainel(){
   const hn=S.hist.reduce((s,x)=>s+(Number(x.qtd)||0),0);
   const hnote=hn?`<p class="sub" style="margin:0">Inclui ${nf(hn)} unidades retiradas antes do app (histórico mensal da planilha, só dos lotes válidos importados).</p>`:"";
   return instalarCard() + (S.mode==="db"&&("Notification" in window)&&Notification.permission==="default"&&!LS.get("notifPerg","")?`<div class="panel"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between"><div><h2 style="margin:0 0 4px">🔔 Avisos de movimentação</h2><div class="sub">Receba um aviso neste aparelho sempre que alguém lançar uma movimentação${FULL()?" ou quando houver algo para você confirmar":" e quando seus lançamentos forem confirmados"}.</div></div><div style="display:flex;gap:8px"><button type="button" class="btn" data-act="notifdepois">Agora não</button><button type="button" class="btn primary" data-act="notifperm">Ativar avisos</button></div></div></div>`:"") + painelBackup() + painelConf() + painelWA() + mobQuick() + kpis(ativas.length,un,prods,av.length,vc.length,ativas.reduce((s,r)=>s+kgOf(r),0)) + `
+  ${atalhosPainel()}
   <div class="grid2">
     <div class="panel">
       <h2>Retiradas por mês <small>unidades retiradas para análise e envios, últimos 12 meses</small></h2>
@@ -1644,10 +1656,10 @@ function dataPainel(){
 }
 function kpis(a,u,p,av,vc,kg){
   return `<div class="kpis">
-    <div class="kpi" style="--c:var(--accent)"><span class="l">Lotes em estoque</span><span class="v">${a}</span><span class="s">${p} produto${p===1?"":"s"} diferente${p===1?"":"s"}</span></div>
+    <div class="kpi kpil" role="button" tabindex="0" data-act="atalho" data-f="ativas" style="--c:var(--accent)"><span class="l">Lotes em estoque</span><span class="v">${a}</span><span class="s">${p} produto${p===1?"":"s"} diferente${p===1?"":"s"}</span></div>
     <div class="kpi" style="--c:var(--accent)"><span class="l">Unidades guardadas</span><span class="v">${nf(u)}</span><span class="s">${fkg(kg||0)} kg em estoque</span></div>
-    <div class="kpi" style="--c:var(--warn)"><span class="l">A vencer</span><span class="v">${av}</span><span class="s">em até ${esc(S.cfg.alerta)} dias</span></div>
-    <div class="kpi" style="--c:var(--bad)"><span class="l">Vencidas</span><span class="v">${vc}</span><span class="s">aguardando descarte</span></div>
+    <div class="kpi kpil" role="button" tabindex="0" data-act="atalho" data-f="avencer" style="--c:var(--warn)"><span class="l">A vencer</span><span class="v">${av}</span><span class="s">em até ${esc(S.cfg.alerta)} dias ›</span></div>
+    <div class="kpi kpil" role="button" tabindex="0" data-act="atalho" data-f="vencida" style="--c:var(--bad)"><span class="l">Vencidas</span><span class="v">${vc}</span><span class="s">aguardando descarte ›</span></div>
   </div>`;
 }
 function chartMeses(saidas){
@@ -1695,7 +1707,7 @@ function shellEstoque(){
   return mobQuick()+ptabs("f","status",[["ativas","Em estoque"],["avencer","A vencer"],["vencida","Vencidas"],["esgotada","Esgotadas"],["todas","Todas"]])+`<div class="toolbar">
     <div class="field grow"><label for="fq">Buscar</label><input id="fq" type="search" placeholder="Produto, lote, ID (ex.: B14), registro MAPA" value="${esc(f.q)}"></div>
     <div class="field dsk"><label for="fst">Situação</label><select id="fst">
-      ${[["ativas","Em estoque"],["ok","Ok"],["avencer","A vencer"],["vencida","Vencidas"],["esgotada","Esgotadas"],["descartada","Descartadas"],["todas","Todas"]].map(([v,l])=>`<option value="${v}"${f.status===v?" selected":""}>${l}</option>`).join("")}</select></div>
+      ${[["ativas","Em estoque"],["ok","Ok"],["avencer","A vencer"],["vencida","Vencidas"],["baixo","Estoque baixo"],["aguard","Aguardando confirmação"],["frac","Com fracionamento aberto"],["semlocal","Sem local definido"],["esgotada","Esgotadas"],["descartada","Descartadas"],["todas","Todas"]].map(([v,l])=>`<option value="${v}"${f.status===v?" selected":""}>${l}</option>`).join("")}</select></div>
     <div class="field dsk"><label for="floc">Localização</label><select id="floc">${opts(locais,f.local,"Todas")}</select></div>
     <div class="field dsk"><label for="ftp">Tipo</label><select id="ftp">${opts(S.cfg.tipos,f.tipo,"Todos")}</select></div>
     <button type="button" class="btn" data-act="etqlote" title="Imprimir as etiquetas com QR code das amostras cadastradas">🏷 Imprimir etiquetas</button>
@@ -1704,11 +1716,36 @@ function shellEstoque(){
       ${[["validade","Validade (mais próxima)"],["produto","Produto (A–Z)"],["fabricacao","Fabricação (recente)"],["saldo","Saldo (maior)"]].map(([v,l])=>`<option value="${v}"${f.sort===v?" selected":""}>${l}</option>`).join("")}</select></div>
   </div><div id="data"></div>`;
 }
+/* filtros especiais do Estoque (usados pelos atalhos do Painel) */
+const FILTROS_ESP={
+  baixo:r=>{ const c=waCfg(); return r.saldo>0&&!r.descartada&&r.st!=="vencida"&&((c.minUn>0&&r.saldo<=c.minUn)||(c.minKg>0&&kgOf(r)>0&&kgOf(r)<=c.minKg)); },
+  aguard:r=>!r.descartada&&S.movs.some(m=>m.amostraId===r.id&&m.status==="pendente"),
+  frac:r=>fracAbertos(r.id).length>0,
+  semlocal:r=>r.saldo>0&&!r.descartada&&!String(r.local||"").trim(),
+};
+function irEstoque(st){ S.f.status=st; S.f.q=""; S.f.local=""; S.f.tipo=""; setTab("estoque"); window.scrollTo(0,0); }
+function atalhosPainel(){
+  const R=rows(), c=waCfg(); const n=k=>R.filter(FILTROS_ESP[k]).length;
+  const at=R.filter(r=>r.saldo>0&&!r.descartada);
+  const pend=S.movs.filter(m=>m.status==="pendente").length, podeConf=S.movs.filter(m=>podeConfirmar(m)).length;
+  const rec=S.movs.filter(m=>m.status==="recusada"&&m.por===S.myId&&!m.recusaVista).length;
+  const B=(ic,titulo,num,sub,act,extra,cor)=>`<button type="button" class="atalho${num?"":" zero"}" data-act="${act}"${extra||""} style="--c:${cor}"><span class="ai" aria-hidden="true">${ic}</span><span class="at"><b>${titulo}</b><small>${sub}</small></span><span class="an">${num}</span></button>`;
+  return `<div class="panel"><h2>Acesso rápido <small>toque para ir direto aos lotes</small></h2><div class="atalhos">
+    ${B("📉","Estoque baixo",n("baixo"),`saldo até ${nf(c.minUn)} un${c.minKg?` ou ${fkg(c.minKg)} kg`:""}`,"atalho",' data-f="baixo"',"var(--warn)")}
+    ${B("⏰","A vencer",at.filter(r=>r.st==="avencer").length,`em até ${esc(S.cfg.alerta)} dias`,"atalho",' data-f="avencer"',"var(--warn)")}
+    ${B("⛔","Vencidas",at.filter(r=>r.st==="vencida").length,"aguardando descarte","atalho",' data-f="vencida"',"var(--bad)")}
+    ${B("⏳","Aguardando confirmação",pend,FULL()?`${podeConf} para você confirmar`:"lançamentos em conferência","verpend","","var(--accent)")}
+    ${B("🧪","Fracionamentos abertos",n("frac"),"lotes com frascos em uso","atalho",' data-f="frac"',"var(--ok)")}
+    ${B("📍","Sem local definido",n("semlocal"),"lotes sem câmara/prateleira","atalho",' data-f="semlocal"',"var(--idle)")}
+    ${rec?B("✕","Meus lançamentos recusados",rec,"veja o motivo","verrec","","var(--bad)"):""}
+  </div></div>`;
+}
 function filtraEstoque(){
   const f=S.f, q=norm(f.q);
   let R=rows().filter(r=>{
     if(f.status==="ativas" && ((r.saldo<=0&&r.st!=="aguard")||r.descartada)) return false;
-    if(!["ativas","todas"].includes(f.status) && r.st!==f.status) return false;
+    if(FILTROS_ESP[f.status]){ if(!FILTROS_ESP[f.status](r)) return false; }
+    else if(!["ativas","todas"].includes(f.status) && r.st!==f.status) return false;
     if(f.local && r.local!==f.local) return false;
     if(f.tipo && r.tipo!==f.tipo) return false;
     if(q && !norm([r.produto,r.lote,r.codigo,r.mapa,r.obs,r.local,idsOf(r).ids.join(" ")].join(" ")).includes(q)) return false;
@@ -1723,9 +1760,11 @@ function filtraEstoque(){
 function dataEstoque(){
   const R=filtraEstoque();
   if(!S.amostras.length) return `<div class="panel"><div class="empty"><strong>Nenhuma amostra cadastrada</strong><span>Use “Nova amostra” para registrar o primeiro lote guardado.</span><button class="btn primary" data-act="nova">+ Nova amostra</button></div></div>`;
-  if(!R.length) return `<div class="panel"><div class="empty"><strong>Nenhuma amostra com esses filtros</strong><span>Troque a situação para “Todas” ou limpe a busca.</span></div></div>`;
+  if(!R.length) return `<div class="panel"><div class="empty"><strong>Nenhuma amostra com esses filtros</strong><span>Troque a situação para “Todas” ou limpe a busca.</span>${S.f.status!=="ativas"?`<button type="button" class="btn" data-act="atalho" data-f="ativas">Ver todo o estoque</button>`:""}</div></div>`;
   const ro=S.readonly;
-  const resumo=`<div class="sub">${R.length} lote${R.length===1?"":"s"} · ${nf(R.reduce((s,r)=>s+Math.max(r.saldo,0),0))} unidades · ${fkg(R.reduce((s,r)=>s+(r.saldo>0&&!r.descartada?kgOf(r):0),0))} kg</div>`;
+  const FE={baixo:"Estoque baixo",avencer:"A vencer",vencida:"Vencidas",aguard:"Aguardando confirmação",frac:"Com fracionamento aberto",semlocal:"Sem local definido"}[S.f.status];
+  const chipF=FE?`<div class="filtroativo">Mostrando: <b>${FE}</b> <button type="button" class="btn sm" data-act="atalho" data-f="ativas">✕ Ver todo o estoque</button></div>`:"";
+  const resumo=chipF+`<div class="sub">${R.length} lote${R.length===1?"":"s"} · ${nf(R.reduce((s,r)=>s+Math.max(r.saldo,0),0))} unidades · ${fkg(R.reduce((s,r)=>s+(r.saldo>0&&!r.descartada?kgOf(r):0),0))} kg</div>`;
   if(isMobile()){ const lim=MOBLIM.estoque; return resumo+`<div class="mlist">${R.slice(0,lim).map(r=>cardAmostra(r,ro)).join("")}</div>${R.length>lim?`<button class="btn" style="width:100%" data-act="mais" data-k="estoque">Mostrar mais (${R.length-lim} restantes)</button>`:""}`; }
   return resumo+`
   <div class="tablebox"><table><thead><tr><th>Produto</th><th>Lote</th><th class="c-opt">Tipo</th><th class="c-opt">Fabricação</th><th>Validade</th><th class="num">Dias</th><th>Situação</th><th class="num">Saldo</th><th class="num">Peso (kg)</th><th>Localização</th><th class="c-opt2">Atualização</th><th></th></tr></thead><tbody>
@@ -2029,6 +2068,7 @@ $("#main").addEventListener("click", async e=>{
   if(act==="qret"){ $("#btnRetirar").click(); return; }
   if(act==="nova") formAmostra();
   else if(act==="gotab") setTab(b.dataset.tab);
+  else if(act==="atalho") irEstoque(b.dataset.f);
   else if(act==="backup") backupJSON(b);
   else if(act==="instalar") instalarApp();
   else if(act==="evid") evidDetalhe(id);
